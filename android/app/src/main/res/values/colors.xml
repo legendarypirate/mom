@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#6016C5</color>
+    <!-- The first color of the page, until Flutter draws -->
+    <color name="page_background">#FBCFDE</color>
 </resources>

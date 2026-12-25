@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/login_screen.dart';
 import 'screens/offline_screen.dart';
 import 'state/app_state.dart';
+import 'widgets/common.dart';
 import 'widgets/shell.dart';
 
 void main() {
@@ -54,7 +55,9 @@ class _EnkhekhAppState extends State<EnkhekhApp> {
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: _state.colors.material(),
           home: !_state.ready
-              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+              ? const PageBackground(
+                  child: Scaffold(backgroundColor: Colors.transparent, body: Center(child: CircularProgressIndicator())),
+                )
               : _state.loggedIn
                   ? MomShell(state: _state)
                   : _state.loadErrorStatus != null
