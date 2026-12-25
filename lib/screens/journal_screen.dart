@@ -1,182 +1,133 @@
 import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
+import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
 import 'sheets.dart';
 
-class JournalScreen extends StatelessWidget {
+class JournalScreen extends StatefulWidget {
   const JournalScreen({super.key, required this.state});
   final AppState state;
 
   @override
-  Widget build(BuildContext context) {
-    final p = state.patient;
-    final ms = [...p.measurements].reversed.toList();
-    final sy = [...p.symptoms].reversed.toList();
-    final ks = [...p.kicks].reversed.toList();
+  State<JournalScreen> createState() => _JournalScreenState();
+}
 
-    return ListView(
-      primary: false,
-      padding: tabListPadding(context),
+class _JournalScreenState extends State<JournalScreen> {
+  String _view = 'bp';
+
+  @override
+  Widget build(BuildContext context) {
+    final state = widget.state;
+    final p = state.patient;
+    final (addLabel, onAdd, empty, rows) = switch (_view) {
+      'mood' => (
+          'Мэдрэмж нэмэх',
+          () => showMoodSheet(context, state),
+          'Мэдрэмжийн тэмдэглэл алга.',
+          [
+            for (final s in _newestFirst(p.symptoms, (s) => s.date))
+              _Entry(title: moodLabel(s.mood), date: shortDate(s.date), note: s.note),
+          ],
+        ),
+      'kick' => (
+          'Хөдөлгөөн нэмэх',
+          () => showKickSheet(context, state),
+          'Хөдөлгөөний тэмдэглэл алга.',
+          [
+            for (final k in _newestFirst(p.kicks, (k) => '${k.date} ${k.time}'))
+              _Entry(
+                title: [shortDate(k.date), if (k.time.isNotEmpty) k.time].join(' · '),
+                note: k.note,
+                value: '${k.count} удаа',
+              ),
+          ],
+        ),
+      _ => (
+          'Даралт, жин нэмэх',
+          () => showBpSheet(context, state),
+          'Хэмжилт хараахан алга.',
+          [
+            for (final m in _newestFirst(p.measurements, (m) => m.date))
+              _Entry(
+                title: shortDate(m.date),
+                note: m.note,
+                value: m.bp.isNotEmpty ? m.bp : '${m.weight} кг',
+                subValue: m.bp.isNotEmpty && m.weight.isNotEmpty ? '${m.weight} кг' : '',
+              ),
+          ],
+        ),
+    };
+
+    return TabPage(
+      onRefresh: state.refreshPatient,
       children: [
-        Container(
-          padding: const EdgeInsets.fromLTRB(19, 18, 19, 18),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [state.colors.soft, Colors.white]),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: state.colors.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(Icons.favorite, color: state.colors.strong, size: 18),
-                  const SizedBox(width: 9),
-                  Text('Миний өдрийн тэмдэглэл', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: state.colors.strong)),
-                ],
-              ),
-              const SizedBox(height: 9),
-              Text('Даралт, жин, мэдрэмж, ургийн хөдөлгөөнөө энд хадгална. Энэ нь эмчийн бүртгэлийг орлохгүй.', style: TextStyle(fontSize: 12, height: 1.75, color: Theme.of(context).hintColor)),
-            ],
-          ),
+        const PageTitle('Тэмдэглэл'),
+        SegmentedTabs(
+          items: const [('bp', 'Даралт, жин'), ('mood', 'Мэдрэмж'), ('kick', 'Хөдөлгөөн')],
+          value: _view,
+          onChanged: (v) => setState(() => _view = v),
+          fontSize: 15,
         ),
-        const SizedBox(height: 19),
-        _panel(
-          context,
-          icon: Icons.show_chart,
-          title: 'Даралт, жин',
-          subtitle: 'Өөрийн хэмжилт',
-          count: ms.length,
-          action: 'Нэмэх',
-          onAdd: () => showBpSheet(context, state),
-          empty: 'Хэмжилт хараахан алга.',
-          children: [
-            for (final m in ms)
-              _entry(
-                context,
-                Icons.show_chart,
-                niceDate(m.date),
-                m.note.isEmpty ? 'Өөрийн оруулсан хэмжилтийн тэмдэглэл' : m.note,
-                [
-                  if (m.bp.isNotEmpty) '${m.bp}\nмм.муб',
-                  if (m.weight.isNotEmpty) '${m.weight} кг',
-                ].join('\n'),
-              ),
-          ],
-        ),
-        const SizedBox(height: 15),
-        _panel(
-          context,
-          icon: Icons.favorite,
-          title: 'Миний мэдрэмж',
-          subtitle: 'Өдөр тутмын тэмдэглэл',
-          count: sy.length,
-          action: 'Нэмэх',
-          onAdd: () => showMoodSheet(context, state),
-          empty: 'Мэдрэмжийн тэмдэглэл алга.',
-          children: [
-            for (final s in sy) _entry(context, Icons.favorite, s.mood, '${niceDate(s.date)} · ${s.note.isEmpty ? 'Нэмэлт тэмдэглэлгүй' : s.note}', 'Мэдрэмж'),
-          ],
-        ),
-        const SizedBox(height: 15),
-        _panel(
-          context,
-          icon: Icons.child_care,
-          title: 'Ургийн хөдөлгөөн',
-          subtitle: 'Өөрийн ажиглалт',
-          count: ks.length,
-          action: 'Нэмэх',
-          onAdd: () => showKickSheet(context, state),
-          empty: 'Хөдөлгөөний тэмдэглэл алга.',
-          children: [
-            for (final k in ks) _entry(context, Icons.child_care, '${niceDate(k.date)} · ${k.time}', k.note.isEmpty ? 'Ургийн хөдөлгөөний хувийн тэмдэглэл' : k.note, '${k.count}\nудаа'),
-          ],
-        ),
-        const SizedBox(height: 15),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFFFFF8FB), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFF1DDE6))),
-          child: const Text('Хөдөлгөөн багасах, цус гарах, хүчтэй өвдөх үед тэмдэглэл бичиж хүлээхгүй. Шууд эмнэлэгт хандана уу.', style: TextStyle(fontSize: 11, height: 1.7, color: Color(0xFF8C6C77))),
-        ),
+        const SizedBox(height: 16),
+        PrimaryButton(label: addLabel, icon: Icons.add_rounded, onPressed: onAdd),
+        const SizedBox(height: 16),
+        if (rows.isEmpty)
+          AppCard(child: Text(empty, textAlign: TextAlign.center, style: nunito(16, 24, 600, EnkhekhColors.sub)))
+        else
+          RowsCard(rows: rows),
+        const SizedBox(height: 16),
+        const WarningCallout('Хөдөлгөөн багасах, цус гарах, хүчтэй өвдөх үед тэмдэглэл бичиж хүлээхгүй. Шууд эмнэлэгт хандана уу.'),
       ],
     );
   }
+}
 
-  Widget _panel(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required int count,
-    required String action,
-    required VoidCallback onAdd,
-    required String empty,
-    required List<Widget> children,
-  }) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              IconBox(icon: icon, size: 42),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-                    Text(subtitle, style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
-                  ],
-                ),
-              ),
-              SecondaryButton(label: action, expand: false, onPressed: onAdd, icon: Icons.add),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 53, top: 8, bottom: 13),
-            child: Text('$count бүртгэл', style: TextStyle(fontSize: 10, color: Theme.of(context).hintColor)),
-          ),
-          if (children.isEmpty)
-            Text(empty, style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor))
-          else
-            ...children,
-        ],
-      ),
-    );
-  }
+/// By date, and what was added last comes first on the same date.
+List<T> _newestFirst<T>(List<T> items, String Function(T) key) {
+  final sorted = items.indexed.toList()
+    ..sort((a, b) {
+      final byKey = key(b.$2).compareTo(key(a.$2));
+      return byKey != 0 ? byKey : b.$1.compareTo(a.$1);
+    });
+  return [for (final (_, item) in sorted) item];
+}
 
-  Widget _entry(BuildContext context, IconData icon, String title, String sub, String value) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 11),
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFFFFCFD)]),
-        borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: state.colors.line),
-      ),
+class _Entry extends StatelessWidget {
+  const _Entry({required this.title, this.date = '', this.note = '', this.value = '', this.subValue = ''});
+  final String title;
+  final String date;
+  final String note;
+  final String value;
+  final String subValue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       child: Row(
         children: [
-          IconBox(icon: icon, size: 42),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: state.colors.strong)),
-                const SizedBox(height: 5),
-                Text(sub, style: TextStyle(fontSize: 11, height: 1.65, color: Theme.of(context).hintColor)),
+                Text(title, style: nunito(16, 24, 800)),
+                if (date.isNotEmpty) Text(date, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                if (note.isNotEmpty) Text(note, style: nunito(15, 22, 600, EnkhekhColors.sub)),
               ],
             ),
           ),
-          Container(
-            constraints: const BoxConstraints(minWidth: 78),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(color: const Color(0xFFFAF6F8), borderRadius: BorderRadius.circular(14), border: Border.all(color: state.colors.line)),
-            child: Text(value, textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: state.colors.strong)),
-          ),
+          if (value.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(value, style: nunito(18, 27, 800, context.colors.strong)),
+                if (subValue.isNotEmpty) Text(subValue, style: nunito(15, 22, 700, EnkhekhColors.sub)),
+              ],
+            ),
+          ],
         ],
       ),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/login_screen.dart';
 import 'state/app_state.dart';
@@ -47,6 +48,9 @@ class _EnkhekhAppState extends State<EnkhekhApp> {
         return MaterialApp(
           title: 'ЭнхЭх',
           debugShowCheckedModeBanner: false,
+          locale: const Locale('mn'),
+          supportedLocales: const [Locale('mn')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: _state.colors.material(),
           home: !_state.ready
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))

@@ -137,6 +137,8 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
     );
   }
 
+  static final _dialogButton = TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: nunito(16, 24, 800));
+
   ThemeData material() {
     final scheme = ColorScheme.fromSeed(
       seedColor: fill,
@@ -146,6 +148,12 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
       surface: paper,
       onSurface: ink,
       onSurfaceVariant: sub,
+      surfaceContainerHigh: paper,
+      surfaceContainerHighest: neutral,
+      primaryContainer: soft,
+      onPrimaryContainer: strong,
+      outline: fieldBorder,
+      outlineVariant: line,
       error: danger,
       brightness: Brightness.light,
     );
@@ -155,6 +163,23 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
       scaffoldBackgroundColor: bg,
       fontFamily: 'Nunito',
       extensions: [this],
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: paper,
+        surfaceTintColor: Colors.transparent,
+        headerHeadlineStyle: nunito(22, 30, 800),
+        headerHelpStyle: nunito(15, 22, 700, sub),
+        weekdayStyle: nunito(14, 21, 700, sub),
+        dayStyle: nunito(16, 22, 700),
+        cancelButtonStyle: _dialogButton,
+        confirmButtonStyle: _dialogButton,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: paper,
+        helpTextStyle: nunito(15, 22, 700, sub),
+        dialBackgroundColor: neutral,
+        cancelButtonStyle: _dialogButton,
+        confirmButtonStyle: _dialogButton,
+      ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: ink,
         contentTextStyle: nunito(15, 22, 700, paper),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -1032,7 +1034,9 @@ class EnkField extends StatelessWidget {
               fillColor: EnkhekhColors.paper,
               isDense: true,
               constraints: BoxConstraints(minHeight: height),
-              contentPadding: EdgeInsets.symmetric(horizontal: 17, vertical: multi ? 15 : (height - 27) / 2),
+              contentPadding: multi
+                  ? EdgeInsets.fromLTRB(15, 15, 15, math.max(15, height - 26 * minLines - 15))
+                  : EdgeInsets.symmetric(horizontal: 15, vertical: (height - 27) / 2),
               suffixIcon: suffix,
               suffixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               enabledBorder: border(bad ? EnkhekhColors.danger : EnkhekhColors.fieldBorder, 1.5),
@@ -1073,9 +1077,9 @@ class PickerRow extends StatelessWidget {
                 children: [
                   Icon(icon, size: 24, color: c.strong),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(label, style: nunito(16, 24, 700))),
+                  Text(label, style: nunito(16, 24, 700)),
                   const SizedBox(width: 12),
-                  Flexible(flex: 2, child: Text(value, textAlign: TextAlign.right, style: nunito(16, 24, 800, c.strong))),
+                  Expanded(child: Text(value, textAlign: TextAlign.right, style: nunito(16, 24, 800, c.strong))),
                   const SizedBox(width: 10),
                   Icon(Icons.keyboard_arrow_down_rounded, size: 22, color: c.strong),
                 ],
