@@ -77,7 +77,7 @@ flutter:
   assets:
     - assets/week_art/
     - assets/login_logo.webp
-    - assets/login_hero.webp
+    - assets/anim/
     - assets/home_mother.webp
     - assets/home_mother_blue.webp
     - assets/fonts/OFL.txt

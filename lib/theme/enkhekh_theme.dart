@@ -249,6 +249,26 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   }
 }
 
+/// The opening animation and the login, always pink.
+abstract final class OpeningColors {
+  static const glow = [Color(0xF2FFE2EC), Color(0x8CFFD6E4), Color(0x00FFD6E4)];
+  static const rose = Color(0x8CD65C8F);
+  static const peach = Color(0x8CFFB0A0);
+  static const petals = [Color(0xFFD65C8F), Color(0xFFFFE4ED), Color(0xFFFFE4ED)];
+  static const arch = Color(0x8CFFE3EC);
+  static const archLine = Color(0x8CFFF1F6);
+  static const ring = Color(0xFFC9507F);
+  static const ground = Color(0x8CDB7FA3);
+  static const stem = Color(0xFF8FA06E);
+  static const leaf = Color(0xFFA9B584);
+  static const bud = Color(0xFFEE7F9C);
+  static const number = Color(0xFF6A2145);
+  static const card = [Color(0x9EFFE2EC), Color(0x66FFCDDE)];
+  static const cardLine = Color(0xD9FFEBF2);
+  static const cardShadow = Color(0x47962D5F);
+  static const field = Color(0xB8FFF0F5);
+}
+
 /// A linear gradient at an angle, laid out the way CSS does it.
 class CssGradient extends LinearGradient {
   const CssGradient(this.degrees, List<Color> colors) : super(colors: colors);

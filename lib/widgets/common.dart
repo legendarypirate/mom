@@ -445,6 +445,7 @@ class PrimaryButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.height = 56,
+    this.radius = 16,
     this.fontSize = 17,
   });
   final String label;
@@ -452,6 +453,7 @@ class PrimaryButton extends StatelessWidget {
   final IconData? icon;
   final bool busy;
   final double height;
+  final double radius;
   final double fontSize;
 
   @override
@@ -461,6 +463,7 @@ class PrimaryButton extends StatelessWidget {
         icon: icon,
         busy: busy,
         height: height,
+        radius: radius,
         fontSize: fontSize,
         bg: context.colors.fill,
         fg: EnkhekhColors.paper,
@@ -537,7 +540,7 @@ class LinkButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [Flexible(child: Text(label)), const SizedBox(width: 2), const Icon(Icons.chevron_right_rounded, size: 24)],
               )
-            : Text(label),
+            : Text(label, textAlign: align == Alignment.center ? TextAlign.center : null),
       );
 }
 
@@ -1056,6 +1059,9 @@ class EnkField extends StatelessWidget {
     this.maxLines = 1,
     this.maxLength,
     this.height = 56,
+    this.radius = 16,
+    this.fillColor = EnkhekhColors.input,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
   final String label;
   final TextEditingController controller;
@@ -1077,13 +1083,18 @@ class EnkField extends StatelessWidget {
   final int maxLines;
   final int? maxLength;
   final double height;
+  final double radius;
+  final Color fillColor;
+
+  /// What stays visible around the field when the keyboard opens.
+  final EdgeInsets scrollPadding;
 
   @override
   Widget build(BuildContext context) {
     final bad = invalid || (error != null && error!.isNotEmpty);
     final multi = maxLines > 1;
     OutlineInputBorder border(Color color, double width) =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide(color: color, width: width));
+        OutlineInputBorder(borderRadius: BorderRadius.circular(radius), borderSide: BorderSide(color: color, width: width));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1100,16 +1111,25 @@ class EnkField extends StatelessWidget {
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             obscureText: obscure,
+            scrollPadding: scrollPadding,
             autofillHints: autofillHints,
             textAlignVertical: multi ? TextAlignVertical.top : null,
             minLines: obscure ? 1 : minLines,
             maxLines: obscure ? 1 : maxLines,
             style: multi ? nunito(17, 26, 600) : nunito(18, 27, 700),
             decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: multi ? nunito(17, 26, 600, context.colors.sub) : nunito(18, 27, 700, context.colors.sub),
+              hintText: multi ? hint : null,
+              hintStyle: nunito(17, 26, 600, context.colors.sub),
+              // On one line a long hint gets smaller instead of being cut off.
+              hint: multi || hint == null
+                  ? null
+                  : FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(hint!, style: nunito(18, 27, 700, context.colors.sub)),
+                    ),
               filled: true,
-              fillColor: EnkhekhColors.input,
+              fillColor: fillColor,
               isDense: true,
               constraints: BoxConstraints(minHeight: height),
               contentPadding: multi
