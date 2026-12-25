@@ -19,6 +19,12 @@ class AppState extends ChangeNotifier {
 
   bool ready = false;
   bool loggedIn = false;
+
+  /// Why the saved login could not be checked at start: 0 without a connection,
+  /// the server's status or -1 otherwise, null when nothing went wrong.
+  int? loadErrorStatus;
+  bool retrying = false;
+
   Patient patient = Patient.empty();
   MomTab tab = MomTab.home;
   int previewWeek = 1;
@@ -39,14 +45,35 @@ class AppState extends ChangeNotifier {
     _api.token = prefs.getString(_tokenKey);
     loggedIn = false;
     patient = Patient.empty();
-    if (_api.token != null && _api.token!.isNotEmpty) {
-      try {
-        await _restoreSession();
-      } catch (_) {
-        await _clearSession();
-      }
-    }
+    await _tryRestore();
     ready = true;
+    notifyListeners();
+  }
+
+  /// Only an answer that the login is not valid clears it. Without a connection
+  /// the token stays, and the app can try again.
+  Future<void> _tryRestore() async {
+    if (_api.token == null || _api.token!.isEmpty) return;
+    try {
+      await _restoreSession();
+      loadErrorStatus = null;
+    } on ApiException catch (e) {
+      if (e.status == 401 || e.status == 403) {
+        await _clearSession();
+      } else {
+        loadErrorStatus = e.status;
+      }
+    } catch (_) {
+      loadErrorStatus = -1;
+    }
+  }
+
+  Future<void> retry() async {
+    if (retrying) return;
+    retrying = true;
+    notifyListeners();
+    await _tryRestore();
+    retrying = false;
     notifyListeners();
   }
 
@@ -73,6 +100,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _clearSession() async {
     loggedIn = false;
+    loadErrorStatus = null;
     tab = MomTab.home;
     patient = Patient.empty();
     _api.token = null;

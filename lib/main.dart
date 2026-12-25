@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/login_screen.dart';
+import 'screens/offline_screen.dart';
 import 'state/app_state.dart';
 import 'widgets/shell.dart';
 
@@ -46,7 +47,7 @@ class _EnkhekhAppState extends State<EnkhekhApp> {
       listenable: _state,
       builder: (context, _) {
         return MaterialApp(
-          title: 'ЭнхЭх',
+          title: 'Эхчүүд',
           debugShowCheckedModeBanner: false,
           locale: const Locale('mn'),
           supportedLocales: const [Locale('mn')],
@@ -56,7 +57,9 @@ class _EnkhekhAppState extends State<EnkhekhApp> {
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))
               : _state.loggedIn
                   ? MomShell(state: _state)
-                  : LoginScreen(state: _state),
+                  : _state.loadErrorStatus != null
+                      ? OfflineScreen(state: _state)
+                      : LoginScreen(state: _state),
         );
       },
     );

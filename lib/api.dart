@@ -58,11 +58,11 @@ class MomApi {
     } on ApiException {
       rethrow;
     } on TimeoutException {
-      throw ApiException(0, 'Сервер хариу өгсөнгүй. ($baseUrl)');
+      throw ApiException(0, 'Сервер хариу өгсөнгүй.');
     } on http.ClientException {
-      throw ApiException(0, 'Серверт холбогдож чадсангүй. ($baseUrl)');
+      throw ApiException(0, 'Серверт холбогдож чадсангүй.');
     } catch (_) {
-      throw ApiException(0, 'Серверт холбогдож чадсангүй. ($baseUrl)');
+      throw ApiException(0, 'Серверт холбогдож чадсангүй.');
     }
   }
 
