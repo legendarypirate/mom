@@ -4,6 +4,7 @@ import '../data/content.dart';
 import '../state/app_state.dart';
 import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
+import '../widgets/baby_growth.dart';
 import '../widgets/common.dart';
 import 'protocol_screen.dart';
 import 'sheets.dart';
@@ -31,7 +32,7 @@ class TrackerScreen extends StatelessWidget {
         if (view == 'plan')
           _PlanCard(state: state)
         else ...[
-          if (view == 'baby') _BabyCard(week: w, info: info) else _MomCard(info: info),
+          if (view == 'baby') _BabyCard(state: state, info: info) else _MomCard(info: info),
           const SizedBox(height: 16),
           ExpandCard(
             key: ValueKey('details-$view'),
@@ -188,13 +189,15 @@ void _showWeekPicker(BuildContext context, AppState state) {
 }
 
 class _BabyCard extends StatelessWidget {
-  const _BabyCard({required this.week, required this.info});
-  final int week;
+  const _BabyCard({required this.state, required this.info});
+  final AppState state;
   final WeekInfo info;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final week = state.previewWeek;
+    final own = week == state.gest.week.clamp(1, 41);
     final art = weekArtAsset(week);
     return AppCard(
       radius: 24,
@@ -204,9 +207,12 @@ class _BabyCard extends StatelessWidget {
         children: [
           AspectRatio(
             aspectRatio: 410 / 308,
-            child: art.isEmpty
-                ? ColoredBox(color: c.tile, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
-                : Image.asset(art, fit: BoxFit.cover, alignment: Alignment.topCenter, semanticLabel: 'Хүүхдийн хөгжлийн зураг'),
+            child: BabyGrowth(
+              active: own && state.tab == MomTab.tracker,
+              child: art.isEmpty
+                  ? ColoredBox(color: c.tile, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
+                  : Image.asset(art, fit: BoxFit.cover, alignment: Alignment.topCenter, semanticLabel: 'Хүүхдийн хөгжлийн зураг'),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
@@ -218,7 +224,8 @@ class _BabyCard extends StatelessWidget {
                 Text(info.baby, style: nunito(16, 25, 600)),
                 const SizedBox(height: 10),
                 Text(weekSize(week), style: nunito(16, 24, 800, c.strong)),
-                if (art.isNotEmpty) ...[
+                // Also in weeks 1 and 2: the animation shows pictures there too.
+                if (art.isNotEmpty || own) ...[
                   const SizedBox(height: 10),
                   Text('Тайлбар зураг. Бодит ЭХО биш.', style: nunito(13, 19, 600, context.colors.sub)),
                 ],

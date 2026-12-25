@@ -29,6 +29,7 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
     required this.page,
     required this.glow,
     required this.petals,
+    required this.pictureLabel,
   });
 
   /// Titles and body text. The only color for text straight on the page.
@@ -74,6 +75,9 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   final List<Color> page;
   final List<Color> glow;
   final List<Color> petals;
+
+  /// Behind the text on the baby's picture.
+  final Color pictureLabel;
 
   static const paper = Color(0xFFFFFFFF);
   static const tabOn = Color(0xEBFFFAFC);
@@ -131,6 +135,7 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
     page: [Color(0xFFFBCFDE), Color(0xFFF5B0C8), Color(0xFFEC8FB2)],
     glow: [Color(0xF2FFF0F6), Color(0x61E66EA0), Color(0x6BFFB0A0)],
     petals: [Color(0xFFFFF3F7), Color(0x8CE88DB0), Color(0xFFFFE1EB), Color(0xFFFFF3F7)],
+    pictureLabel: Color(0xE0FFEEF5),
   );
 
   static const blue = EnkhekhColors(
@@ -154,6 +159,7 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
     page: [Color(0xFFD2E8F9), Color(0xFFAED4F0), Color(0xFF86BBE3)],
     glow: [Color(0xF2F4FBFF), Color(0x5C5AA0DC), Color(0x6B96E1EB)],
     petals: [Color(0xFFF6FBFF), Color(0x8C6FB0E0), Color(0xFFE3F2FD), Color(0xFFF6FBFF)],
+    pictureLabel: Color(0xE0ECF7FF),
   );
 
   factory EnkhekhColors.of(BabyTheme theme) => theme == BabyTheme.boy ? blue : pink;
@@ -190,6 +196,7 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
       page: mixAll(page, other.page),
       glow: mixAll(glow, other.glow),
       petals: mixAll(petals, other.petals),
+      pictureLabel: mix(pictureLabel, other.pictureLabel),
     );
   }
 
