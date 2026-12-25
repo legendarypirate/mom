@@ -9,6 +9,9 @@ class FakeApi extends MomApi {
   /// Thrown by the next requests while set.
   Object? failure;
 
+  /// Thrown by reads only: a change is saved, but loading it again fails.
+  Object? readFailure;
+
   /// Completes before every answer, to look at the waiting state.
   Future<void>? gate;
 
@@ -22,6 +25,7 @@ class FakeApi extends MomApi {
     if (method != 'GET') bodies.add(body);
     if (gate != null) await gate;
     if (failure != null) throw failure!;
+    if (method == 'GET' && readFailure != null) throw readFailure!;
     if (path == '/api/auth/me') {
       return {
         'user': {'role': 'mom', 'patientId': 'p1'},

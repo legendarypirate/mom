@@ -134,6 +134,24 @@ class AppState extends ChangeNotifier {
     }
   }
 
+  /// Sends a change, then reloads the patient. Once [send] has succeeded the
+  /// change is saved, so a failed reload is not an error: she would save it
+  /// again. [keep] then puts the change into the patient already in memory.
+  Future<String?> _write(Future<void> Function() send, {void Function()? keep}) => _run(() async {
+        await send();
+        try {
+          await _loadPatient(_pid);
+        } on ApiException catch (e) {
+          if (e.status == 401) {
+            await _clearSession();
+          } else {
+            keep?.call();
+          }
+        } catch (_) {
+          keep?.call();
+        }
+      });
+
   Future<String?> refreshPatient() => _run(() => _loadPatient(_pid));
 
   Future<String?> login(String phone, String password) async {
@@ -203,61 +221,76 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> setGender(String gender) => _run(() async {
-        await _api.patch('/api/patients/$_pid', {'gender': gender});
-        await _loadPatient(_pid);
-      });
+  Future<String?> setGender(String gender) => _write(
+        () => _api.patch('/api/patients/$_pid', {'gender': gender}),
+        keep: () => patient.gender = gender,
+      );
 
-  Future<String?> addMeasurement(Measurement m) => _run(() async {
-        await _api.post('/api/patients/$_pid/measurements', m.toJson());
-        await _loadPatient(_pid);
-      });
+  Future<String?> addMeasurement(Measurement m) => _write(
+        () => _api.post('/api/patients/$_pid/measurements', m.toJson()),
+        keep: () => patient.measurements.add(m),
+      );
 
-  Future<String?> addSymptom(Symptom s) => _run(() async {
-        await _api.post('/api/patients/$_pid/symptoms', s.toJson());
-        await _loadPatient(_pid);
-      });
+  Future<String?> addSymptom(Symptom s) => _write(
+        () => _api.post('/api/patients/$_pid/symptoms', s.toJson()),
+        keep: () => patient.symptoms.add(s),
+      );
 
-  Future<String?> addKick(KickLog k) => _run(() async {
-        await _api.post('/api/patients/$_pid/kicks', {
+  Future<String?> addKick(KickLog k) => _write(
+        () => _api.post('/api/patients/$_pid/kicks', {
           'date': k.date,
           'time': k.time,
           'count': int.tryParse(k.count) ?? 0,
           'note': k.note,
-        });
-        await _loadPatient(_pid);
-      });
+        }),
+        keep: () => patient.kicks.add(k),
+      );
 
-  Future<String?> toggleTask(String id) => _run(() async {
-        final t = patient.tasks.firstWhere((x) => x.id == id);
-        await _api.patch('/api/patients/$_pid/tasks/$id', {'done': !t.done});
-        await _loadPatient(_pid);
-      });
-
-  Future<String?> ackVisit(String id) => _run(() async {
-        await _api.patch('/api/patients/$_pid/visits/$id', {'ack': true});
-        await _loadPatient(_pid);
-      });
-
-  Future<String?> addQuestion(String category, String text) => _run(() async {
-        await _api.post('/api/patients/$_pid/questions', {'category': category, 'text': text});
-        await _loadPatient(_pid);
-      });
-
-  Future<String?> markQuestionSeen(String id) => _run(() async {
-        await _api.post('/api/patients/$_pid/questions/$id/seen');
-        await _loadPatient(_pid);
-      });
-
-  Future<String?> toggleProtocolTask(int step, String taskId) => _run(() async {
-        final key = '$step:$taskId';
-        final next = Map<String, String>.from(patient.protocolTasks);
-        if (next[key] == 'reported') {
-          next.remove(key);
-        } else {
-          next[key] = 'reported';
+  Future<String?> toggleTask(String id) async {
+    final done = !patient.tasks.firstWhere((x) => x.id == id).done;
+    return _write(
+      () => _api.patch('/api/patients/$_pid/tasks/$id', {'done': done}),
+      keep: () {
+        for (final t in patient.tasks) {
+          if (t.id == id) t.done = done;
         }
-        await _api.patch('/api/patients/$_pid', {'protocolTasks': next});
-        await _loadPatient(_pid);
-      });
+      },
+    );
+  }
+
+  Future<String?> ackVisit(String id) => _write(
+        () => _api.patch('/api/patients/$_pid/visits/$id', {'ack': true}),
+        keep: () {
+          for (final v in patient.visits) {
+            if (v.id == id) v.ack = true;
+          }
+        },
+      );
+
+  // Nothing to keep: the server gives a new question its id.
+  Future<String?> addQuestion(String category, String text) =>
+      _write(() => _api.post('/api/patients/$_pid/questions', {'category': category, 'text': text}));
+
+  Future<String?> markQuestionSeen(String id) => _write(
+        () => _api.post('/api/patients/$_pid/questions/$id/seen'),
+        keep: () {
+          for (final q in patient.questions) {
+            if (q.id == id) q.seenAt ??= DateTime.now().toIso8601String();
+          }
+        },
+      );
+
+  Future<String?> toggleProtocolTask(int step, String taskId) {
+    final key = '$step:$taskId';
+    final next = Map<String, String>.from(patient.protocolTasks);
+    if (next[key] == 'reported') {
+      next.remove(key);
+    } else {
+      next[key] = 'reported';
+    }
+    return _write(
+      () => _api.patch('/api/patients/$_pid', {'protocolTasks': next}),
+      keep: () => patient.protocolTasks = next,
+    );
+  }
 }
