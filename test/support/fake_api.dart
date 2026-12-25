@@ -33,7 +33,7 @@ class FakeApi extends MomApi {
         'user': {'role': 'mom', 'patientId': 'p1'},
       };
     }
-    if (method == 'PATCH' && path == '/api/patients/p1') {
+    if (method == 'PATCH' && RegExp(r'^/api/patients/[^/]+$').hasMatch(path)) {
       patient = {...patient, ...(body! as Map<String, dynamic>)};
     }
     if (method == 'PATCH' && path.contains('/visits/')) {

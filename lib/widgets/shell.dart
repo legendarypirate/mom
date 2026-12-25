@@ -106,7 +106,10 @@ class _BottomMenu extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 3),
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: nunito(13, 18, 700, color))),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: nunito(13, 18, 700, color))),
+                  ),
                 ],
               ),
             ),

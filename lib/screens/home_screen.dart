@@ -299,7 +299,11 @@ class _Quick extends StatelessWidget {
             children: [
               IconTile(icon: icon, color: color, bg: bg, size: 52),
               const SizedBox(height: 10),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: nunito(15, 20, 700))),
+              // The same height in all three, also when one label is shrunk to fit.
+              SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(20),
+                child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: nunito(15, 20, 700))),
+              ),
             ],
           ),
         ),

@@ -704,7 +704,7 @@ class InfoRow extends StatelessWidget {
               Expanded(child: Text(label, style: nunito(15, 22, 600, EnkhekhColors.sub))),
               const SizedBox(width: 14),
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.67),
+                constraints: BoxConstraints(maxWidth: box.maxWidth * (MediaQuery.textScalerOf(context).scale(1) > 1.1 ? 0.6 : 0.67)),
                 child: Text(value, textAlign: TextAlign.right, style: nunito(16, 24, 700)),
               ),
             ],
