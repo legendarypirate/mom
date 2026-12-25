@@ -9,13 +9,13 @@ import '../utils/dates.dart';
 enum MomTab { home, tracker, visits, journal, settings }
 
 class AppState extends ChangeNotifier {
-  AppState();
+  AppState({MomApi? api}) : _api = api ?? MomApi();
 
   static const _tokenKey = 'enkhekh_mom_token_v1';
   static const _legacySessionKey = 'enkhekh_mom_session_v1';
   static const _legacyPatientKey = 'enkhekh_mom_patient_v1';
 
-  final MomApi _api = MomApi();
+  final MomApi _api;
 
   bool ready = false;
   bool loggedIn = false;

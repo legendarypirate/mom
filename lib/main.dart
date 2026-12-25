@@ -15,14 +15,17 @@ void main() {
 }
 
 class EnkhekhApp extends StatefulWidget {
-  const EnkhekhApp({super.key});
+  const EnkhekhApp({super.key, this.state});
+
+  /// Only for tests. The app makes its own.
+  final AppState? state;
 
   @override
   State<EnkhekhApp> createState() => _EnkhekhAppState();
 }
 
 class _EnkhekhAppState extends State<EnkhekhApp> {
-  final AppState _state = AppState();
+  late final AppState _state = widget.state ?? AppState();
 
   @override
   void initState() {

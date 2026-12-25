@@ -313,7 +313,9 @@ class _WideButton extends StatelessWidget {
     this.radius = 16,
     this.fontSize = 17,
     this.border,
+    this.expand = true,
   });
+  final bool expand;
   final String label;
   final VoidCallback? onPressed;
   final Color bg;
@@ -328,7 +330,7 @@ class _WideButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: double.infinity,
+      width: expand ? double.infinity : null,
       child: TextButton(
         onPressed: busy ? null : onPressed,
         style: TextButton.styleFrom(
@@ -353,6 +355,7 @@ class _WideButton extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2.6, color: fg, semanticsLabel: 'Түр хүлээнэ үү'),
               )
             : Row(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[Icon(icon, size: fontSize + 6), SizedBox(width: fontSize > 16 ? 10 : 8)],
@@ -391,6 +394,7 @@ class PrimaryButton extends StatelessWidget {
         busy: busy,
         height: height,
         fontSize: fontSize,
+        expand: expand,
         bg: context.colors.fill,
         fg: EnkhekhColors.paper,
       );
@@ -406,7 +410,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _WideButton(label: label, onPressed: onPressed, icon: icon, bg: EnkhekhColors.neutral, fg: EnkhekhColors.ink);
+      _WideButton(label: label, onPressed: onPressed, icon: icon, expand: expand, bg: EnkhekhColors.neutral, fg: EnkhekhColors.ink);
 }
 
 class DangerButton extends StatelessWidget {
@@ -872,6 +876,32 @@ class _CheckListState extends State<CheckList> {
             ),
         ],
       );
+}
+
+/// A number on a soft tile with its text.
+class NumberedPoint extends StatelessWidget {
+  const NumberedPoint({super.key, required this.number, required this.text});
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(12)),
+          child: Text('$number', style: nunito(16, 24, 800, c.tileText)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(child: Text(text, style: nunito(16, 24, 600, EnkhekhColors.body))),
+      ],
+    );
+  }
 }
 
 class ProgressBar extends StatelessWidget {

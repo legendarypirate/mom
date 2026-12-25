@@ -56,3 +56,17 @@ String todayIso() => isoDate(DateTime.now());
 
 String timeHm(DateTime d) =>
     '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+/// Without the year when it is this year.
+String shortDate(String? value) {
+  if (value == null || value.isEmpty) return '-';
+  return parseIso(value).year == DateTime.now().year ? monthDay(value) : niceDate(value);
+}
+
+/// 'Өнөөдөр', 'Маргааш' or how many days are left.
+String daysLeft(String date) {
+  final n = daysBetweenIso(todayIso(), date);
+  if (n == 0) return 'Өнөөдөр';
+  if (n == 1) return 'Маргааш';
+  return '$n хоногийн дараа';
+}

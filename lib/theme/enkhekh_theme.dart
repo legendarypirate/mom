@@ -113,10 +113,6 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   Color get primary => bar;
   Color get soft2 => bg;
   Color get accent => bar;
-  Color get artOrb => soft;
-  Color get artDress1 => fill;
-  Color get artDress2 => bar;
-  Color get artHeart => bar;
   // END LEGACY
 
   @override

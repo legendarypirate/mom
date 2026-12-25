@@ -21,7 +21,7 @@ class SettingsScreen extends StatelessWidget {
           eyebrow: 'МИНИЙ ПРОФАЙЛ',
           title: 'Эхийн мэдээлэл',
           desc: 'Жирэмсний хугацаа болон хүүхдийн хүйсийг өөрчилж, өнгөний загварыг туршаарай.',
-          action: SecondaryButton(label: 'Засах', icon: Icons.edit, onPressed: () => showProfileSheet(context, state)),
+          action: SecondaryButton(label: 'Засах', expand: false, icon: Icons.edit, onPressed: () => showProfileSheet(context, state)),
         ),
         AppCard(
           child: Column(
@@ -115,7 +115,7 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SecondaryButton(label: 'Гарах', onPressed: state.logout),
+              SecondaryButton(label: 'Гарах', expand: false, onPressed: state.logout),
             ],
           ),
         ),

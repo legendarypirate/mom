@@ -132,7 +132,7 @@ class JournalScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SecondaryButton(label: action, onPressed: onAdd, icon: Icons.add),
+              SecondaryButton(label: action, expand: false, onPressed: onAdd, icon: Icons.add),
             ],
           ),
           Padding(
