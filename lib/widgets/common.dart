@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/enkhekh_theme.dart';
+import 'petals.dart';
 
 // ---------------------------------------------------------------- Page frame
 
-/// Page background: soft at the top, plain from about 420 px down.
+/// The page: a soft gradient, three lights and falling petals. It goes around
+/// the Scaffold, so it also lies under the bottom menu and never scrolls.
 class PageBackground extends StatelessWidget {
   const PageBackground({super.key, required this.child});
   final Widget child;
@@ -15,26 +17,52 @@ class PageBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ColoredBox(
-      color: c.page.first,
-      child: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: 420,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.tint, c.page.first]),
-              ),
-            ),
-          ),
-          Positioned.fill(child: child),
-        ],
-      ),
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        RepaintBoundary(child: CustomPaint(painter: _PagePainter(c))),
+        Petals(colors: c.petals),
+        child,
+      ],
     );
   }
+}
+
+class _PagePainter extends CustomPainter {
+  _PagePainter(this.colors);
+  final EnkhekhColors colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final page = Offset.zero & size;
+    canvas.clipRect(page);
+    canvas.drawRect(
+      page,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors.page,
+          stops: const [0, 0.45, 1],
+        ).createShader(page),
+    );
+    for (final (i, (x, y, radius)) in const [(0.92, 0.04, 260.0), (0.0, 0.46, 300.0), (1.0, 0.82, 300.0)].indexed) {
+      drawGlow(canvas, Offset(x * size.width, y * size.height), radius, colors.glow[i]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PagePainter old) => old.colors != colors;
+}
+
+/// A round light that fades out to its edge.
+void drawGlow(Canvas canvas, Offset center, double radius, Color color) {
+  final circle = Rect.fromCircle(center: center, radius: radius);
+  canvas.drawCircle(
+    center,
+    radius,
+    Paint()..shader = RadialGradient(colors: [color, color.withValues(alpha: 0)]).createShader(circle),
+  );
 }
 
 /// Space above the page title, inside the safe area.
@@ -62,7 +90,7 @@ class TabPage extends StatelessWidget {
     if (onRefresh == null) return list;
     return RefreshIndicator(
       color: context.colors.fill,
-      backgroundColor: EnkhekhColors.paper,
+      backgroundColor: context.colors.sheet.first,
       onRefresh: () async {
         final err = await guarded(onRefresh!);
         if (err != null && context.mounted) toast(context, err, error: true);
@@ -80,9 +108,10 @@ class SubPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageBackground(
-        child: SafeArea(
+    return PageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
           bottom: false,
           child: ListView(
             padding: EdgeInsets.fromLTRB(20, pageTop(context), 20, 28 + MediaQuery.viewPaddingOf(context).bottom),
@@ -117,6 +146,51 @@ class PageTitle extends StatelessWidget {
 
 // --------------------------------------------------------------------- Cards
 
+/// Tells the shared widgets that they stand on a pop-up and not on a page.
+class _OnSheet extends InheritedWidget {
+  const _OnSheet({required super.child});
+
+  static bool of(BuildContext context) => context.getInheritedWidgetOfExactType<_OnSheet>() != null;
+
+  @override
+  bool updateShouldNotify(_OnSheet old) => false;
+}
+
+/// See-through glass on a page, a light plain surface on a pop-up. Taps still
+/// show their ripple. With [color] it is solid.
+class GlassBox extends StatelessWidget {
+  const GlassBox({super.key, required this.child, this.radius = 20, this.shape, this.color, this.borderColor});
+  final Widget child;
+  final double radius;
+
+  /// Instead of rounded corners with [radius].
+  final OutlinedBorder? shape;
+  final Color? color;
+  final Color? borderColor;
+
+  static const border = 1.5;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final sheet = _OnSheet.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      clipBehavior: Clip.antiAlias,
+      shape: (shape ?? RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius))).copyWith(
+        side: BorderSide(color: borderColor ?? (sheet ? c.track : c.glassLine), width: border),
+      ),
+      child: Ink(
+        decoration: BoxDecoration(
+          color: color ?? (sheet ? EnkhekhColors.light : null),
+          gradient: color == null && !sheet ? c.glassGradient : null,
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -138,16 +212,13 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The CSS border sits outside the padding, so the border is added to it.
-    final content = Padding(padding: padding + const EdgeInsets.all(1), child: child);
-    return Material(
-      color: color ?? EnkhekhColors.paper,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: borderColor ?? context.colors.track),
-      ),
-      child: SizedBox(
-        width: double.infinity,
+    final content = Padding(padding: padding + const EdgeInsets.all(GlassBox.border), child: child);
+    return SizedBox(
+      width: double.infinity,
+      child: GlassBox(
+        radius: radius,
+        color: color,
+        borderColor: borderColor,
         child: onTap == null ? content : InkWell(onTap: onTap, child: content),
       ),
     );
@@ -453,7 +524,7 @@ class LinkButton extends StatelessWidget {
       );
 }
 
-/// White square button with only an icon: back, week and month arrows.
+/// Square button with only an icon: back, close, week and month arrows.
 class SquareIconButton extends StatelessWidget {
   const SquareIconButton({
     super.key,
@@ -463,9 +534,7 @@ class SquareIconButton extends StatelessWidget {
     this.size = 48,
     this.radius = 16,
     this.iconSize = 28,
-    this.bg = EnkhekhColors.paper,
-    this.fg,
-    this.bordered = true,
+    this.color,
   });
   final IconData icon;
 
@@ -475,23 +544,19 @@ class SquareIconButton extends StatelessWidget {
   final double size;
   final double radius;
   final double iconSize;
-  final Color bg;
-  final Color? fg;
-  final bool bordered;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final color = fg ?? c.strong;
+    final fg = color ?? c.strong;
+    final sheet = _OnSheet.of(context);
     return Tooltip(
       message: label,
-      child: Material(
-        color: bg,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-          side: bordered ? BorderSide(color: c.track) : BorderSide.none,
-        ),
+      child: GlassBox(
+        radius: radius,
+        color: sheet ? c.tint : null,
+        borderColor: sheet ? Colors.transparent : null,
         child: Semantics(
           button: true,
           enabled: onTap != null,
@@ -499,7 +564,7 @@ class SquareIconButton extends StatelessWidget {
             onTap: onTap,
             child: SizedBox.square(
               dimension: size,
-              child: Icon(icon, size: iconSize, color: onTap == null ? color.withValues(alpha: 0.35) : color),
+              child: Icon(icon, size: iconSize, color: onTap == null ? fg.withValues(alpha: 0.35) : fg),
             ),
           ),
         ),
@@ -521,10 +586,10 @@ class Pill extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      child: Material(
-        color: selected ? c.fill : EnkhekhColors.paper,
-        clipBehavior: Clip.antiAlias,
-        shape: StadiumBorder(side: BorderSide(color: selected ? c.fill : context.colors.choice)),
+      child: GlassBox(
+        shape: const StadiumBorder(),
+        color: selected ? c.fill : null,
+        borderColor: selected ? c.fill : c.choice,
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
@@ -571,7 +636,7 @@ class SegmentedTabs extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 1),
                     child: Material(
-                      color: key == value ? EnkhekhColors.paper : Colors.transparent,
+                      color: key == value ? EnkhekhColors.tabOn : Colors.transparent,
                       borderRadius: BorderRadius.circular(15),
                       clipBehavior: Clip.antiAlias,
                       child: InkWell(
@@ -670,7 +735,7 @@ class DateTile extends StatelessWidget {
       width: width,
       constraints: const BoxConstraints(minHeight: 72),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: BoxDecoration(color: c.tint, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: c.tile, borderRadius: BorderRadius.circular(16)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -787,7 +852,7 @@ class CheckRow extends StatelessWidget {
                 width: 28,
                 height: 28,
                 decoration: BoxDecoration(
-                  color: checked && !busy ? EnkhekhColors.good : EnkhekhColors.paper,
+                  color: checked && !busy ? EnkhekhColors.good : EnkhekhColors.box,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(width: 2, color: checked ? EnkhekhColors.good : context.colors.field),
                 ),
@@ -883,7 +948,7 @@ class NumberedPoint extends StatelessWidget {
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: c.tint, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: _OnSheet.of(context) ? c.tint : c.tile, borderRadius: BorderRadius.circular(12)),
           child: Text('$number', style: nunito(16, 24, 800, c.strong)),
         ),
         const SizedBox(width: 14),
@@ -1017,7 +1082,7 @@ class EnkField extends StatelessWidget {
               hintText: hint,
               hintStyle: multi ? nunito(17, 26, 600, context.colors.sub) : nunito(18, 27, 700, context.colors.sub),
               filled: true,
-              fillColor: EnkhekhColors.paper,
+              fillColor: EnkhekhColors.input,
               isDense: true,
               constraints: BoxConstraints(minHeight: height),
               contentPadding: multi
@@ -1110,56 +1175,70 @@ Future<T?> showEnkhekhSheet<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: EnkhekhColors.paper,
+    backgroundColor: Colors.transparent,
     barrierColor: context.colors.barrier,
     elevation: 0,
     clipBehavior: Clip.antiAlias,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    shape: const RoundedRectangleBorder(borderRadius: _sheetRadius),
     builder: (ctx) {
+      final c = ctx.colors;
       final keyboard = MediaQuery.viewInsetsOf(ctx).bottom;
       final safe = MediaQuery.viewPaddingOf(ctx);
-      return Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height - keyboard - safe.top - 40),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: EdgeInsets.fromLTRB(20, 24, 20, closeButton ? 16 : 6),
-                child: Row(
-                  children: [
-                    Expanded(child: Semantics(header: true, child: Text(title, style: nunito(22, 30, 800)))),
-                    if (closeButton) ...[
-                      const SizedBox(width: 12),
-                      SquareIconButton(
-                        icon: Icons.close_rounded,
-                        label: 'Хаах',
-                        onTap: () => Navigator.pop(ctx),
-                        size: 44,
-                        radius: 14,
-                        iconSize: 24,
-                        bg: context.colors.tint,
-                        fg: context.colors.sub,
-                        bordered: false,
+      return _OnSheet(
+        // The top edge is a strip of the lighter color behind the pop-up.
+        child: Container(
+          padding: const EdgeInsets.only(top: GlassBox.border),
+          color: c.sheetEdge,
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: c.sheetGradient, borderRadius: _sheetRadius),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: keyboard),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height - keyboard - safe.top - 40),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(20, 24, 20, closeButton ? 16 : 6),
+                        child: Row(
+                          children: [
+                            Expanded(child: Semantics(header: true, child: Text(title, style: nunito(22, 30, 800)))),
+                            if (closeButton) ...[
+                              const SizedBox(width: 12),
+                              SquareIconButton(
+                                icon: Icons.close_rounded,
+                                label: 'Хаах',
+                                onTap: () => Navigator.pop(ctx),
+                                size: 44,
+                                radius: 14,
+                                iconSize: 24,
+                                color: c.ink,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(20, 0, 20, 28 + (keyboard > 0 ? 0 : safe.bottom)),
+                          child: child,
+                        ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
               ),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 28 + (keyboard > 0 ? 0 : safe.bottom)),
-                  child: child,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       );
     },
   );
 }
+
+const _sheetRadius = BorderRadius.vertical(top: Radius.circular(28));
 
 void toast(BuildContext context, String message, {bool error = false}) =>
     toastOn(ScaffoldMessenger.of(context), message, error: error);

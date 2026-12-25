@@ -13,23 +13,21 @@ class OfflineScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final noInternet = state.loadErrorStatus == 0;
-    return Scaffold(
-      body: PageBackground(
-        child: SafeArea(
+    return PageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
               child: Column(
                 children: [
-                  Container(
-                    width: 96,
-                    height: 96,
-                    decoration: BoxDecoration(
-                      color: EnkhekhColors.paper,
-                      borderRadius: BorderRadius.circular(32),
-                      border: Border.all(color: c.track),
+                  GlassBox(
+                    radius: 32,
+                    child: SizedBox.square(
+                      dimension: 96,
+                      child: Icon(noInternet ? Icons.wifi_off_rounded : Icons.cloud_off_rounded, size: 46, color: c.strong),
                     ),
-                    child: Icon(noInternet ? Icons.wifi_off_rounded : Icons.cloud_off_rounded, size: 46, color: c.strong),
                   ),
                   const SizedBox(height: 16),
                   Semantics(
@@ -54,7 +52,7 @@ class OfflineScreen extends StatelessWidget {
                     onPressed: state.retry,
                   ),
                   const SizedBox(height: 16),
-                  LinkButton(label: 'Гарах', onPressed: state.retrying ? null : state.logout),
+                  LinkButton(label: 'Гарах', color: c.ink, onPressed: state.retrying ? null : state.logout),
                 ],
               ),
             ),

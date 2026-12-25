@@ -458,8 +458,6 @@ class _KickFormState extends State<_KickForm> with _SheetSaver {
           size: 64,
           radius: 20,
           iconSize: 32,
-          bg: c.tint,
-          bordered: false,
           onTap: by < 0 && _value == 0 ? null : () => _step(by),
         );
     return Column(

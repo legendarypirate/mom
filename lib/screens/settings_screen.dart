@@ -46,18 +46,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const PageTitle('Профайл'),
         Row(
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: EnkhekhColors.paper,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: c.track),
+            GlassBox(
+              radius: 22,
+              child: SizedBox.square(
+                dimension: 66,
+                child: Center(
+                  child: name.isEmpty
+                      ? Icon(Icons.person_outline_rounded, size: 30, color: c.strong)
+                      : ExcludeSemantics(child: Text(name.characters.first.toUpperCase(), style: nunito(24, 32, 800, c.strong))),
+                ),
               ),
-              child: name.isEmpty
-                  ? Icon(Icons.person_outline_rounded, size: 30, color: c.strong)
-                  : ExcludeSemantics(child: Text(name.characters.first.toUpperCase(), style: nunito(24, 32, 800, c.strong))),
             ),
             const SizedBox(width: 16),
             Expanded(

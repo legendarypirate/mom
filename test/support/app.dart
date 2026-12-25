@@ -36,11 +36,14 @@ Future<void> loadFonts() async {
   await loader.load();
 }
 
-/// Starts the app on a tall screen, so that a whole page is built.
+/// Starts the app on a tall screen, so that a whole page is built. Animations
+/// are off, because the petals never end and `pumpAndSettle` would wait forever.
 Future<AppState> startApp(WidgetTester tester, FakeApi api, {bool savedLogin = true, double height = 3000}) async {
   tester.view.physicalSize = Size(390, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   SharedPreferences.setMockInitialValues(savedLogin ? {tokenKey: 'saved'} : {});
   final state = AppState(api: api);
   await tester.pumpWidget(EnkhekhApp(state: state));

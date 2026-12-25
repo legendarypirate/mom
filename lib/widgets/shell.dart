@@ -15,9 +15,10 @@ class MomShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageBackground(
-        child: SafeArea(
+    return PageBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
           bottom: false,
           child: IndexedStack(
             index: state.tab.index,
@@ -30,8 +31,8 @@ class MomShell extends StatelessWidget {
             ],
           ),
         ),
+        bottomNavigationBar: _BottomMenu(state: state),
       ),
-      bottomNavigationBar: _BottomMenu(state: state),
     );
   }
 }
@@ -46,7 +47,7 @@ class _BottomMenu extends StatelessWidget {
     return Container(
       padding: EdgeInsets.fromLTRB(4, 8, 4, safe > 20 ? safe : 20),
       decoration: BoxDecoration(
-        color: EnkhekhColors.paper,
+        color: context.colors.nav,
         border: Border(top: BorderSide(color: context.colors.track)),
       ),
       child: Row(
@@ -86,7 +87,7 @@ class _BottomMenu extends StatelessWidget {
                       Container(
                         width: 52,
                         height: 30,
-                        decoration: BoxDecoration(color: selected ? c.tint : null, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: selected ? c.tile : null, borderRadius: BorderRadius.circular(12)),
                         child: Icon(icon, size: icon == Icons.calendar_today_outlined ? 20 : 24, color: color),
                       ),
                       if (dot)
