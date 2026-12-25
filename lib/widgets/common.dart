@@ -169,6 +169,7 @@ class GlassBox extends StatelessWidget {
   final Color? borderColor;
 
   static const border = 1.5;
+  static const solidBorder = 1.0;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +179,7 @@ class GlassBox extends StatelessWidget {
       type: MaterialType.transparency,
       clipBehavior: Clip.antiAlias,
       shape: (shape ?? RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius))).copyWith(
-        side: BorderSide(color: borderColor ?? (sheet ? c.track : c.glassLine), width: border),
+        side: BorderSide(color: borderColor ?? (sheet ? c.track : c.glassLine), width: color == null ? border : solidBorder),
       ),
       child: Ink(
         decoration: BoxDecoration(
@@ -212,7 +213,10 @@ class AppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The CSS border sits outside the padding, so the border is added to it.
-    final content = Padding(padding: padding + const EdgeInsets.all(GlassBox.border), child: child);
+    final content = Padding(
+      padding: padding + EdgeInsets.all(color == null ? GlassBox.border : GlassBox.solidBorder),
+      child: child,
+    );
     return SizedBox(
       width: double.infinity,
       child: GlassBox(
@@ -493,7 +497,7 @@ class DangerButton extends StatelessWidget {
         height: compact ? 50 : 56,
         radius: compact ? 14 : 16,
         fontSize: compact ? 16 : 17,
-        bg: outlined ? EnkhekhColors.paper : EnkhekhColors.danger,
+        bg: outlined ? Colors.transparent : EnkhekhColors.danger,
         fg: outlined ? EnkhekhColors.dangerText : EnkhekhColors.paper,
         border: outlined ? EnkhekhColors.dangerOutline : null,
       );
@@ -501,11 +505,19 @@ class DangerButton extends StatelessWidget {
 
 /// Text-only button, 48 high.
 class LinkButton extends StatelessWidget {
-  const LinkButton({super.key, required this.label, required this.onPressed, this.color, this.align = Alignment.center});
+  const LinkButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.color,
+    this.align = Alignment.center,
+    this.arrow = false,
+  });
   final String label;
   final VoidCallback? onPressed;
   final Color? color;
   final Alignment align;
+  final bool arrow;
 
   @override
   Widget build(BuildContext context) => TextButton(
@@ -520,7 +532,12 @@ class LinkButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           textStyle: nunito(16, 24, 800),
         ),
-        child: Text(label),
+        child: arrow
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Flexible(child: Text(label)), const SizedBox(width: 2), const Icon(Icons.chevron_right_rounded, size: 24)],
+              )
+            : Text(label),
       );
 }
 
@@ -816,8 +833,18 @@ class ActionRow extends StatelessWidget {
               children: [
                 Icon(icon, size: 25, color: accent),
                 const SizedBox(width: 14),
-                Expanded(child: Text(label, style: nunito(fontSize, 24, color == null ? 700 : 800, color ?? context.colors.ink))),
-                if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+                Expanded(
+                  // The value moves under the label when both do not fit on one line.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    children: [
+                      Text(label, style: nunito(fontSize, 24, color == null ? 700 : 800, color ?? context.colors.ink)),
+                      ?trailing,
+                    ],
+                  ),
+                ),
                 if (arrow) ...[const SizedBox(width: 8), Icon(Icons.chevron_right_rounded, size: 26, color: accent)],
               ],
             ),
@@ -1002,7 +1029,7 @@ class FieldError extends StatelessWidget {
     if (message == null || message!.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: EdgeInsets.only(top: top),
-      child: Semantics(liveRegion: true, child: Text(message!, style: nunito(15, 22, 700, EnkhekhColors.dangerText))),
+      child: Semantics(liveRegion: true, child: Text(message!, style: nunito(15, 22, 700, _OnSheet.of(context) ? EnkhekhColors.dangerText : EnkhekhColors.dangerOnGlass))),
     );
   }
 }

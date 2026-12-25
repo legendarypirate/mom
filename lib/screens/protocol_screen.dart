@@ -104,7 +104,7 @@ class ProtocolScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(protocolNote, style: nunito(14, 21, 600, context.colors.sub)),
+            Text(protocolNote, style: nunito(14, 21, 600)),
           ],
         );
       },

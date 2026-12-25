@@ -85,6 +85,8 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
 
   static const danger = Color(0xFFB3303F);
   static const dangerText = Color(0xFF9B2F3C);
+  /// The same red, a little darker, to stay readable on glass.
+  static const dangerOnGlass = Color(0xFF8C2632);
   static const dangerBody = Color(0xFF6A4047);
   static const dangerBg = Color(0xFFFFECEE);
   static const dangerBorder = Color(0xFFD98A93);

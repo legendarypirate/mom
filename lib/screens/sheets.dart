@@ -333,7 +333,7 @@ class _MoodFormState extends State<_MoodForm> with _SheetSaver {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? c.tint : EnkhekhColors.paper,
+        color: selected ? c.tint : EnkhekhColors.light,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -541,7 +541,7 @@ class _GenderFormState extends State<_GenderForm> with _SheetSaver {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? c.tint : EnkhekhColors.paper,
+        color: selected ? c.tint : EnkhekhColors.light,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -562,7 +562,7 @@ class _GenderFormState extends State<_GenderForm> with _SheetSaver {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: selected ? c.fill : EnkhekhColors.paper,
+                      color: selected ? c.fill : EnkhekhColors.box,
                       shape: BoxShape.circle,
                       border: Border.all(color: selected ? c.fill : context.colors.field, width: 2),
                     ),
@@ -630,7 +630,7 @@ const notUrgentNote = 'Энэ нь яаралтай тусламжийн сув�
 Future<void> showQuestionSheet(BuildContext context, Question q) {
   Widget bubble({required String from, required String text, required bool reply}) => AppCard(
         color: reply ? EnkhekhColors.goodBg : context.colors.tint,
-        borderColor: reply ? EnkhekhColors.goodBorder : context.colors.tint,
+        borderColor: reply ? EnkhekhColors.goodBorder : Colors.transparent,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -42,7 +42,7 @@ class QuestionsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 16),
-            Text(notUrgentNote, style: nunito(14, 21, 600, context.colors.sub)),
+            Text(notUrgentNote, style: nunito(14, 21, 600)),
           ],
         );
       },

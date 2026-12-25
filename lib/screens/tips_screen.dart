@@ -62,7 +62,7 @@ class TipsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Мэдээлэл: ДЭМБ · ACOG · NHS · CDC. Эдгээр нь ерөнхий зөвлөгөө бөгөөд эмчийн хувийн зааврыг орлохгүй.',
-              style: nunito(14, 21, 600, context.colors.sub),
+              style: nunito(14, 21, 600),
             ),
           ],
         );

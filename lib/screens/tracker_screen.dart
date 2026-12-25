@@ -94,12 +94,12 @@ class _WeekHeader extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Flexible(child: Text('$w-р долоо хоног', textAlign: TextAlign.center, style: nunito(22, 30, 800))),
-                            Icon(Icons.keyboard_arrow_down_rounded, size: 24, color: c.strong),
+                            Icon(Icons.keyboard_arrow_down_rounded, size: 24, color: c.ink),
                           ],
                         ),
                         if (isCurrent) ...[
                           const SizedBox(height: 2),
-                          Text('Та одоо энд байна', textAlign: TextAlign.center, style: nunito(15, 24, 700, c.strong)),
+                          Text('Та одоо энд байна', textAlign: TextAlign.center, style: nunito(15, 24, 700)),
                         ],
                       ],
                     ),
@@ -109,7 +109,7 @@ class _WeekHeader extends StatelessWidget {
               if (isCurrent)
                 const SizedBox(height: 16)
               else
-                LinkButton(label: 'Одоо руу буцах', onPressed: () => state.setPreviewWeek(current)),
+                LinkButton(label: 'Одоо руу буцах', color: c.ink, onPressed: () => state.setPreviewWeek(current)),
             ],
           ),
         ),
@@ -142,11 +142,11 @@ void _showWeekPicker(BuildContext context, AppState state) {
             button: true,
             selected: selected,
             child: Material(
-              color: selected ? c.fill : (soft ? c.tint : EnkhekhColors.paper),
+              color: selected ? c.fill : (soft ? c.tint : EnkhekhColors.light),
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: n == current ? BorderSide(color: c.fill, width: 2) : BorderSide(color: selected ? c.fill : c.track),
+                side: n == current ? BorderSide(color: c.fill, width: 2) : BorderSide(color: selected ? c.fill : c.track, width: 1.5),
               ),
               child: InkWell(
                 onTap: () {
@@ -205,7 +205,7 @@ class _BabyCard extends StatelessWidget {
           AspectRatio(
             aspectRatio: 410 / 308,
             child: art.isEmpty
-                ? ColoredBox(color: c.tint, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
+                ? ColoredBox(color: c.tile, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
                 : Image.asset(art, fit: BoxFit.cover, alignment: Alignment.topCenter, semanticLabel: 'Хүүхдийн хөгжлийн зураг'),
           ),
           Padding(
@@ -322,6 +322,7 @@ class _SafetyCard extends StatelessWidget {
           Text(safetyNote(week), style: nunito(16, 25, 600, EnkhekhColors.dangerBody)),
           LinkButton(
             label: 'Бүх аюулын шинж',
+            arrow: true,
             color: EnkhekhColors.dangerText,
             align: Alignment.centerLeft,
             onPressed: () => showDangerSheet(context),
@@ -389,10 +390,10 @@ class _VisitPlan extends StatelessWidget {
   Widget _number(BuildContext context, int i, {required bool now, required bool past}) {
     final c = context.colors;
     final (bg, fg) = now
-        ? (c.strong, EnkhekhColors.paper)
+        ? (c.fill, EnkhekhColors.paper)
         : past
             ? (EnkhekhColors.goodSoft, EnkhekhColors.goodText)
-            : (c.tint, c.strong);
+            : (c.tile, c.strong);
     return Container(
       width: 36,
       height: 36,

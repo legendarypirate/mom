@@ -63,7 +63,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (name.isNotEmpty) Text(name, style: nunito(20, 27, 800)),
-                  Text('Дэвтрийн дугаар: ${p.id}', style: nunito(15, 22, 600, context.colors.sub)),
+                  Text('Дэвтрийн дугаар: ${p.id}', style: nunito(15, 22, 600)),
                 ],
               ),
             ),
@@ -72,7 +72,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 16),
         RowsCard(rows: [for (final (label, value) in rows) InfoRow(label: label, value: value)]),
         const SizedBox(height: 16),
-        Text('Энэ мэдээллийг зөвхөн хорооны эмч засна.', style: nunito(14, 21, 600, context.colors.sub)),
+        Text('Энэ мэдээллийг зөвхөн хорооны эмч засна.', style: nunito(14, 21, 600)),
         const SizedBox(height: 16),
         RowsCard(
           rows: [
@@ -101,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               fontSize: 16,
               minHeight: 60,
               arrow: false,
-              color: EnkhekhColors.dangerText,
+              color: EnkhekhColors.dangerOnGlass,
               onTap: () => showLogoutSheet(context, state),
             ),
           ],
