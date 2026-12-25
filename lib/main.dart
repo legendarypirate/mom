@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'screens/login_screen.dart';
+import 'state/app_state.dart';
+import 'widgets/shell.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark,
+  ));
+  runApp(const EnkhekhApp());
+}
+
+class EnkhekhApp extends StatefulWidget {
+  const EnkhekhApp({super.key});
+
+  @override
+  State<EnkhekhApp> createState() => _EnkhekhAppState();
+}
+
+class _EnkhekhAppState extends State<EnkhekhApp> {
+  final AppState _state = AppState();
+
+  @override
+  void initState() {
+    super.initState();
+    _state.load();
+  }
+
+  @override
+  void dispose() {
+    _state.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _state,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'ЭнхЭх',
+          debugShowCheckedModeBanner: false,
+          theme: _state.colors.material(),
+          home: !_state.ready
+              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+              : _state.loggedIn
+                  ? MomShell(state: _state)
+                  : LoginScreen(state: _state),
+        );
+      },
+    );
+  }
+}
