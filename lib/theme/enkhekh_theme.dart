@@ -229,6 +229,7 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
       fontFamily: 'Nunito',
       extensions: [this],
       datePickerTheme: DatePickerThemeData(
+        subHeaderForegroundColor: ink,
         backgroundColor: solid,
         surfaceTintColor: Colors.transparent,
         headerForegroundColor: ink,

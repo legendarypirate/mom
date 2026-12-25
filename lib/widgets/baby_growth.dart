@@ -155,6 +155,7 @@ class _BabyGrowthState extends State<BabyGrowth> with SingleTickerProviderStateM
           ),
         if (widget.active)
           Semantics(
+            container: true,
             button: true,
             label: 'Хүүхдийн өсөлтийг үзэх',
             child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => _running ? _stop() : _play()),
