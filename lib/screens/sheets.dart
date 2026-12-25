@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/content.dart';
 import '../models/models.dart';
 import '../state/app_state.dart';
+import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
 
@@ -506,4 +507,169 @@ Widget _tile(BuildContext context, String k, String v) {
       ],
     ),
   );
+}
+
+// ----------------------------------------------------------------- Past visit
+
+Future<void> showVisitSheet(BuildContext context, AppState state, Visit v) =>
+    showEnkhekhSheet(context: context, title: 'Үзлэгийн дэлгэрэнгүй', child: _VisitDetail(state: state, visit: v));
+
+class _VisitDetail extends StatefulWidget {
+  const _VisitDetail({required this.state, required this.visit});
+  final AppState state;
+  final Visit visit;
+
+  @override
+  State<_VisitDetail> createState() => _VisitDetailState();
+}
+
+class _VisitDetailState extends State<_VisitDetail> with _SheetSaver {
+  @override
+  Widget build(BuildContext context) {
+    final v = widget.visit;
+    final meds = widget.state.patient.medsForVisit(v);
+    final body = nunito(16, 24, 600, EnkhekhColors.body);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(niceDate(v.date), style: nunito(15, 22, 700, EnkhekhColors.sub)),
+        const SizedBox(height: 2),
+        Text(v.title, style: nunito(20, 27, 800)),
+        const SizedBox(height: 2),
+        Text(v.author.isEmpty ? 'Хянаж буй эмч' : v.author, style: body),
+        if (v.bp.isNotEmpty || v.weight.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              if (v.bp.isNotEmpty) Expanded(child: _ValueTile(label: 'Даралт', value: v.bp)),
+              if (v.bp.isNotEmpty && v.weight.isNotEmpty) const SizedBox(width: 10),
+              if (v.weight.isNotEmpty) Expanded(child: _ValueTile(label: 'Жин', value: '${v.weight} кг')),
+            ],
+          ),
+        ],
+        if (v.fhr.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _ValueTile(label: 'Хүүхдийн зүрхний цохилт', value: '${v.fhr} /мин'),
+        ],
+        if (v.advice.isNotEmpty) _Section(title: 'Танд өгсөн зөвлөгөө', child: Text(v.advice, style: body)),
+        if (meds.isNotEmpty)
+          _Section(
+            title: 'Эм',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, m) in meds.indexed) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  Text(
+                    [m.name, m.strength, m.dose, m.frequency, m.duration].where((x) => x.isNotEmpty).join(' · '),
+                    style: body,
+                  ),
+                  if (m.instructions.isNotEmpty) Text(m.instructions, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                ],
+              ],
+            ),
+          ),
+        if (v.tests.isNotEmpty) _Section(title: 'Шинжилгээ, илгээх бичиг', child: Text(v.tests, style: body)),
+        if (v.note.isNotEmpty) _Section(title: 'Эмчийн тэмдэглэл', child: Text(v.note, style: body)),
+        const SizedBox(height: 16),
+        SheetError(error),
+        if (v.ack)
+          SecondaryButton(label: 'Хаах', onPressed: () => Navigator.pop(context))
+        else
+          PrimaryButton(
+            label: 'Заавартай танилцлаа',
+            icon: Icons.check_rounded,
+            busy: busy,
+            onPressed: () => save(() => widget.state.ackVisit(v.id), done: 'Заавартай танилцлаа.'),
+          ),
+      ],
+    );
+  }
+}
+
+class _ValueTile extends StatelessWidget {
+  const _ValueTile({required this.label, required this.value});
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: context.colors.soft, borderRadius: BorderRadius.circular(16)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: nunito(14, 21, 700, EnkhekhColors.sub)),
+            Text(value, style: nunito(18, 27, 800)),
+          ],
+        ),
+      );
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child});
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.only(top: 14),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.line))),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: nunito(17, 26, 800, context.colors.strong)),
+            const SizedBox(height: 4),
+            child,
+          ],
+        ),
+      );
+}
+
+// -------------------------------------------------------------------- Saving
+
+/// Saves from inside a sheet: one save at a time, the error stays in the sheet,
+/// and success closes it and shows a toast on the page below.
+mixin _SheetSaver<T extends StatefulWidget> on State<T> {
+  bool busy = false;
+  String? error;
+
+  Future<void> save(Future<String?> Function() action, {required String done}) async {
+    if (busy) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    final err = await guarded(action);
+    if (!mounted) {
+      // The sheet was closed while saving: still tell her how it ended.
+      toastOn(messenger, err ?? done, error: err != null);
+      return;
+    }
+    if (err != null) {
+      setState(() {
+        busy = false;
+        error = err;
+      });
+      return;
+    }
+    navigator.pop();
+    toastOn(messenger, done);
+  }
+}
+
+/// Error text right above the save button.
+class SheetError extends StatelessWidget {
+  const SheetError(this.message, {super.key});
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) => message == null
+      ? const SizedBox.shrink()
+      : Padding(padding: const EdgeInsets.only(bottom: 12), child: FieldError(message, top: 0));
 }
