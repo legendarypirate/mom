@@ -1,6 +1,6 @@
 {
-    "name": "mom_app",
-    "short_name": "mom_app",
+    "name": "Эхчүүд",
+    "short_name": "Эхчүүд",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#6016C5",

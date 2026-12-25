@@ -730,6 +730,8 @@ class _AskFormState extends State<_AskForm> with _SheetSaver {
               if (_textError != null) setState(() => _textError = null);
             },
           ),
+          const SizedBox(height: 8),
+          Text('Энд шаардлагагүй хувийн мэдээлэл бүү оруулаарай.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
           const SizedBox(height: 16),
           const WarningCallout(notUrgentNote),
           const SizedBox(height: 16),
