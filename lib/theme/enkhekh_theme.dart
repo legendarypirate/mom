@@ -109,12 +109,6 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
 
   factory EnkhekhColors.of(BabyTheme theme) => theme == BabyTheme.boy ? blue : pink;
 
-  // LEGACY: removed once every screen is redesigned.
-  Color get primary => bar;
-  Color get soft2 => bg;
-  Color get accent => bar;
-  // END LEGACY
-
   @override
   EnkhekhColors copyWith() => this;
 

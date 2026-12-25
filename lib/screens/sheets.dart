@@ -6,128 +6,133 @@ import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
+import '../utils/emergency.dart';
 import '../widgets/common.dart';
 
-Future<void> showDangerSheet(BuildContext context) {
-  return showEnkhekhSheet(
-    context: context,
-    title: 'Яаралтай анхаарах шинжүүд',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const WarningCallout('Эдгээр шинж илэрвэл аппын хариу хүлээхгүй. Яаралтай тусламжийн үйлчилгээ эсвэл жирэмсний хяналтын эмч, төрөх эмнэлэгтэй шууд холбоо барина уу.'),
-        const SizedBox(height: 16),
-        for (final item in dangerSigns) ...[
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFFAFA),
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: const Color(0xFFF4E3E3)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.warning_amber_rounded, color: Color(0xFFC55D67), size: 19),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.$1, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFFAD5360))),
-                      const SizedBox(height: 4),
-                      Text(item.$2, style: const TextStyle(fontSize: 11, height: 1.6, color: Color(0xFF867782))),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 8),
-        Text('Эх сурвалж: CDC HEAR HER · NHS, Urgent maternal warning signs.', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
-        const SizedBox(height: 15),
-        PrimaryButton(label: 'Ойлголоо', expand: true, onPressed: () => Navigator.pop(context)),
-      ],
-    ),
-  );
-}
+// --------------------------------------------------------------- Information
 
-Future<void> showArticleSheet(BuildContext context, AdviceArticle a) {
-  return showEnkhekhSheet(
-    context: context,
-    title: a.title,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('${a.label} · ${a.mins}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.secondary)),
-        const SizedBox(height: 8),
-        Text(a.desc, style: TextStyle(fontSize: 12, height: 1.65, color: Theme.of(context).hintColor)),
-        const SizedBox(height: 16),
-        for (var i = 0; i < a.points.length; i++)
-          Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Theme.of(context).dividerColor),
+Future<void> showDangerSheet(BuildContext context) => showEnkhekhSheet(
+      context: context,
+      title: 'Аюулын шинж',
+      child: Builder(
+        builder: (ctx) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Эдгээр шинж илэрвэл аппын хариу хүлээхгүй. Яаралтай тусламжийн үйлчилгээ эсвэл жирэмсний хяналтын эмч, төрөх эмнэлэгтэй шууд холбоо барина уу.',
+              style: nunito(16, 24, 700, EnkhekhColors.dangerBody),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 25,
-                  height: 25,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
-                  child: Text('${i + 1}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.secondary)),
+            const SizedBox(height: 16),
+            DangerButton(label: '$emergencyNumber залгах', icon: Icons.phone_outlined, onPressed: () => callEmergency(ctx)),
+            const SizedBox(height: 16),
+            for (final (title, detail) in dangerSigns)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: const BoxDecoration(border: Border(top: BorderSide(color: EnkhekhColors.dangerLine))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: nunito(17, 26, 800, EnkhekhColors.dangerText)),
+                    const SizedBox(height: 2),
+                    Text(detail, style: nunito(15, 22, 600, EnkhekhColors.dangerBody)),
+                  ],
                 ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(a.points[i], style: const TextStyle(fontSize: 12, height: 1.75, color: Color(0xFF695C68)))),
-              ],
-            ),
-          ),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF2FAF6),
-            borderRadius: BorderRadius.circular(17),
-            border: Border.all(color: const Color(0xFFCFEBD0)),
-          ),
-          child: Row(
+              ),
+            const SizedBox(height: 16),
+            Text('Эх сурвалж: CDC HEAR HER · NHS, Urgent maternal warning signs.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+            const SizedBox(height: 16),
+            SecondaryButton(label: 'Хаах', onPressed: () => Navigator.pop(ctx)),
+          ],
+        ),
+      ),
+    );
+
+Future<void> showArticleSheet(BuildContext context, AdviceArticle a) => showEnkhekhSheet(
+      context: context,
+      title: a.title,
+      child: Builder(
+        builder: (ctx) {
+          final c = ctx.colors;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.favorite, size: 17, color: Theme.of(context).colorScheme.secondary),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    style: const TextStyle(fontSize: 12, height: 1.7, color: Color(0xFF46796D)),
-                    children: [
-                      const TextSpan(text: 'Хамгийн гол нь\n', style: TextStyle(fontWeight: FontWeight.w800)),
-                      TextSpan(text: a.keyNote),
-                    ],
+              for (final (i, point) in a.points.indexed) ...[
+                if (i > 0) const SizedBox(height: 14),
+                NumberedPoint(number: i + 1, text: point),
+              ],
+              const SizedBox(height: 16),
+              AppCard(
+                radius: 18,
+                color: EnkhekhColors.goodBg,
+                borderColor: EnkhekhColors.goodBorder,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                child: Text(a.keyNote, style: nunito(16, 24, 700, EnkhekhColors.goodBody)),
+              ),
+              const SizedBox(height: 4),
+              Semantics(
+                link: true,
+                child: InkWell(
+                  onTap: () => launchUrl(Uri.parse(a.url), mode: LaunchMode.externalApplication),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      heightFactor: 1,
+                      child: Text(
+                        'Эх сурвалж: ${a.source}',
+                        style: nunito(15, 22, 700, c.strong)
+                            .copyWith(decoration: TextDecoration.underline, decorationColor: c.strong),
+                      ),
+                    ),
                   ),
                 ),
               ),
+              const SizedBox(height: 4),
+              Text(
+                'Хувийн эмчилгээний заавар биш. Өвчин, хүндрэлтэй үед хянаж буй эмчээсээ зөвлөгөө аваарай.',
+                style: nunito(14, 21, 600, EnkhekhColors.sub),
+              ),
+              const SizedBox(height: 16),
+              PrimaryButton(label: 'Ойлголоо', onPressed: () => Navigator.pop(ctx)),
+            ],
+          );
+        },
+      ),
+    );
+
+Future<void> showReferralSheet(BuildContext context, Referral r) {
+  final completed = r.status == 'completed';
+  final overdue = !completed && r.dueDate.compareTo(todayIso()) < 0;
+  return showEnkhekhSheet(
+    context: context,
+    title: completed
+        ? 'Дүүргийн үзлэгт хамрагдсан'
+        : overdue
+            ? 'Хугацаа хэтэрсэн — эргэн холбогдоорой'
+            : 'Дүүргийн эмнэлэгт очиж үзүүлэх шаардлагатай',
+    child: Builder(
+      builder: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            completed
+                ? 'Таны дүүргийн үзлэг бүртгэгдсэн байна. Эмчийн зөвлөгөөг “Өмнөх үзлэг” хэсгээс хараарай.'
+                : 'Хорооны эмчийн өгсөн илгээх бичгийн хугацаанд дүүргийн эмнэлэгт очиж нарийн мэргэжлийн үзлэгт хамрагдах ёстой.',
+            style: nunito(16, 24, 600, EnkhekhColors.body),
+          ),
+          const SizedBox(height: 16),
+          RowsCard(
+            rows: [
+              InfoRow(label: 'Очих хугацаа', value: niceDate(r.dueDate)),
+              InfoRow(label: 'Илгээсэн өдөр', value: niceDate(r.createdAt)),
+              InfoRow(label: 'Шалтгаан', value: r.reason.isEmpty ? '—' : r.reason),
             ],
           ),
-        ),
-        const SizedBox(height: 16),
-        InkWell(
-          onTap: () => launchUrl(Uri.parse(a.url), mode: LaunchMode.externalApplication),
-          child: Text('Эх сурвалж: ${a.source} ↗', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.secondary)),
-        ),
-        const SizedBox(height: 14),
-        Text('Хувийн эмчилгээний заавар биш. Өвчин, хүндрэлтэй үед хянаж буй эмчээсээ зөвлөгөө аваарай.', style: TextStyle(fontSize: 10, height: 1.7, color: Theme.of(context).hintColor)),
-        const SizedBox(height: 12),
-        PrimaryButton(label: 'Ойлголоо', expand: true, onPressed: () => Navigator.pop(context)),
-      ],
+          const SizedBox(height: 16),
+          PrimaryButton(label: 'Ойлголоо', onPressed: () => Navigator.pop(ctx)),
+        ],
+      ),
     ),
   );
 }
@@ -513,210 +518,225 @@ class _KickFormState extends State<_KickForm> with _SheetSaver {
   }
 }
 
-Future<void> showProfileSheet(BuildContext context, AppState state) async {
-  var gender = state.patient.gender;
-  await showEnkhekhSheet(
-    context: context,
-    title: 'Миний жирэмсний мэдээлэл',
-    child: StatefulBuilder(
-      builder: (ctx, setLocal) {
-        Widget choice(String value, String emoji, String title, String sub) {
-          final selected = gender == value;
-          return Expanded(
-            child: GestureDetector(
-              onTap: () => setLocal(() => gender = value),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: selected ? Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.12) : Colors.white,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: selected ? Theme.of(ctx).colorScheme.primary : Theme.of(ctx).dividerColor),
-                ),
-                child: Column(
-                  children: [
-                    Text(emoji, style: const TextStyle(fontSize: 25)),
-                    const SizedBox(height: 5),
-                    Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: selected ? Theme.of(ctx).colorScheme.secondary : Theme.of(ctx).hintColor)),
-                    Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: Theme.of(ctx).hintColor)),
-                  ],
-                ),
+// ------------------------------------------------------------------- Profile
+
+String genderLabel(String gender) => switch (gender) { 'girl' => 'Охин', 'boy' => 'Хүү', _ => 'Тодорхойгүй' };
+
+Future<void> showProfileSheet(BuildContext context, AppState state) =>
+    showEnkhekhSheet(context: context, title: 'Хүүхдийн хүйс', child: _GenderForm(state: state));
+
+class _GenderForm extends StatefulWidget {
+  const _GenderForm({required this.state});
+  final AppState state;
+
+  @override
+  State<_GenderForm> createState() => _GenderFormState();
+}
+
+class _GenderFormState extends State<_GenderForm> with _SheetSaver {
+  late String _gender = switch (widget.state.patient.gender) { 'girl' => 'girl', 'boy' => 'boy', _ => 'unknown' };
+
+  Widget _choice(String value, Color swatch) {
+    final c = context.colors;
+    final selected = value == _gender;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? c.soft : EnkhekhColors.paper,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: BorderSide(color: selected ? c.fill : EnkhekhColors.choiceBorder, width: selected ? 2 : 1.5),
+        ),
+        child: InkWell(
+          onTap: () => setState(() => _gender = value),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 64),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              child: Row(
+                children: [
+                  Container(width: 30, height: 30, decoration: BoxDecoration(color: swatch, shape: BoxShape.circle)),
+                  const SizedBox(width: 14),
+                  Expanded(child: Text(genderLabel(value), style: nunito(17, 26, 800))),
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: selected ? c.fill : EnkhekhColors.paper,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: selected ? c.fill : EnkhekhColors.fieldBorder, width: 2),
+                    ),
+                    child: selected ? const Icon(Icons.check_rounded, size: 18, color: EnkhekhColors.paper) : null,
+                  ),
+                ],
               ),
             ),
-          );
-        }
+          ),
+        ),
+      ),
+    );
+  }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(13),
-              margin: const EdgeInsets.only(bottom: 17),
-              decoration: BoxDecoration(color: const Color(0xFFFFFAF5), borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFF3E0D7))),
-              child: const Text('Нэр, ССТ, төрөх өдрийг зөвхөн хорооны эмч засана. Та хүүхдийн хүйсийг эндээс серверт хадгална.', style: TextStyle(fontSize: 11, height: 1.7, color: Color(0xFF9E735F))),
-            ),
-            const FieldLabel('Эхийн нэр'),
-            Text(state.patient.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 14),
-            const FieldLabel('Сүүлийн сарын тэмдгийн эхний өдөр'),
-            Text(state.patient.lmp, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 14),
-            const FieldLabel('Хүүхдийн хүйс'),
-            Row(children: [
-              choice('unknown', '♡', 'Тодорхойгүй', 'Neutral'),
-              const SizedBox(width: 8),
-              choice('girl', '👸', 'Гүнж · ягаан', 'Princess'),
-              const SizedBox(width: 8),
-              choice('boy', '🤴', 'Ханхүү · цэнхэр', 'Prince'),
-            ]),
-            const SizedBox(height: 18),
-            PrimaryButton(
-              label: 'Хүйс хадгалах',
-              expand: true,
-              onPressed: () async {
-                final err = await state.setGender(gender);
-                if (!context.mounted) return;
-                if (err != null) {
-                  toast(context, err, error: true);
-                  return;
-                }
-                Navigator.pop(context);
-                toast(context, 'Мэдээлэл серверт хадгалагдлаа.');
-              },
-            ),
-          ],
-        );
-      },
-    ),
-  );
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Эмч баталгаажуулсан үед сонгоорой. Аппын өнгө дагаж өөрчлөгдөнө.', style: nunito(16, 24, 600, EnkhekhColors.body)),
+          const SizedBox(height: 16),
+          _choice('unknown', EnkhekhColors.swatchUnknown),
+          const SizedBox(height: 10),
+          _choice('girl', EnkhekhColors.swatchGirl),
+          const SizedBox(height: 10),
+          _choice('boy', EnkhekhColors.swatchBoy),
+          const SizedBox(height: 16),
+          SheetError(error),
+          PrimaryButton(
+            label: 'Хадгалах',
+            busy: busy,
+            onPressed: () => save(() => widget.state.setGender(_gender), done: 'Мэдээлэл серверт хадгалагдлаа.'),
+          ),
+        ],
+      );
 }
 
-Future<void> showAskSheet(BuildContext context, AppState state) async {
-  String cat = questionCategories.first;
-  final text = TextEditingController();
-  await showEnkhekhSheet(
-    context: context,
-    title: 'Эмчээс асуух',
-    child: StatefulBuilder(
-      builder: (ctx, setLocal) {
-        return Column(
+Future<void> showLogoutSheet(BuildContext context, AppState state) => showEnkhekhSheet(
+      context: context,
+      title: 'Гарах уу?',
+      closeButton: false,
+      child: Builder(
+        builder: (ctx) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(11),
-              decoration: BoxDecoration(color: const Color(0xFFFFF6E9), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFF3DDBC))),
-              child: const Text('Энэ нь яаралтай тусламжийн суваг биш. Шинж тэмдэг хүнд эсвэл хурц байвал эмчид шууд хандаарай.', style: TextStyle(fontSize: 11, height: 1.75, color: Color(0xFF91652A))),
-            ),
-            const SizedBox(height: 15),
-            const FieldLabel('Асуултын төрөл'),
-            DropdownButtonFormField<String>(
-              initialValue: cat,
-              decoration: enkhekhInput(''),
-              items: [for (final c in questionCategories) DropdownMenuItem(value: c, child: Text(c))],
-              onChanged: (v) => setLocal(() => cat = v ?? cat),
-            ),
-            const SizedBox(height: 14),
-            const FieldLabel('Эмчээс юу асуух вэ?'),
-            TextField(controller: text, maxLines: 6, maxLength: 1500, decoration: enkhekhInput('Сайн байна уу, эмч ээ. Би ...')),
-            Text('8–1500 тэмдэгт · Энд шаардлагагүй хувийн мэдээлэл бүү оруулаарай.', style: TextStyle(fontSize: 11, color: Theme.of(ctx).hintColor)),
+            Text('Дахин ороход утасны дугаар, нууц үг хэрэгтэй.', style: nunito(16, 24, 600, EnkhekhColors.body)),
             const SizedBox(height: 16),
-            PrimaryButton(
-              label: 'Асуулт илгээх',
-              expand: true,
-              onPressed: () async {
-                final t = text.text.trim();
-                if (t.length < 8) {
-                  toast(context, 'Асуултаа 8–1500 тэмдэгтээр бичнэ үү.', error: true);
-                  return;
-                }
-                final err = await state.addQuestion(cat, t);
-                if (!context.mounted) return;
-                if (err != null) {
-                  toast(context, err, error: true);
-                  return;
-                }
-                Navigator.pop(context);
-                toast(context, 'Асуулт хариуцсан хорооны эмчид илгээгдлээ.');
+            DangerButton(
+              label: 'Гарах',
+              onPressed: () {
+                Navigator.pop(ctx);
+                state.logout();
               },
             ),
+            const SizedBox(height: 10),
+            SecondaryButton(label: 'Болих', onPressed: () => Navigator.pop(ctx)),
           ],
-        );
-      },
-    ),
-  );
-  text.dispose();
-}
+        ),
+      ),
+    );
 
-Future<void> showReferralSheet(BuildContext context, Referral r) {
-  final completed = r.status == 'completed';
-  final overdue = !completed && r.dueDate.compareTo(todayIso()) < 0;
+// ----------------------------------------------------------------- Questions
+
+const notUrgentNote = 'Энэ нь яаралтай тусламжийн суваг биш. Шинж тэмдэг хүнд эсвэл хурц байвал эмчид шууд хандаарай.';
+
+Future<void> showQuestionSheet(BuildContext context, Question q) {
+  Widget bubble({required String from, required String text, required bool reply}) => AppCard(
+        color: reply ? EnkhekhColors.goodBg : EnkhekhColors.neutral,
+        borderColor: reply ? EnkhekhColors.goodBorder : EnkhekhColors.neutral,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(from, style: nunito(14, 21, 700, reply ? EnkhekhColors.goodText : EnkhekhColors.sub)),
+            Text(text, style: nunito(17, 26, 600, reply ? EnkhekhColors.goodBody : EnkhekhColors.ink)),
+          ],
+        ),
+      );
+
   return showEnkhekhSheet(
     context: context,
-    title: 'Дүүргийн үзлэгийн сануулга',
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: completed ? const [Color(0xFFEAF9F1), Colors.white] : const [Color(0xFFFFF2E9), Colors.white]),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: completed ? const Color(0xFFD0EADD) : const Color(0xFFF3DFD0)),
+    title: 'Миний асуулт',
+    child: Builder(
+      builder: (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          bubble(
+            from: ['Та', shortDate(isoDay(q.createdAt)), if (q.category.isNotEmpty) q.category].join(' · '),
+            text: q.text,
+            reply: false,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Eyebrow('ДҮҮРГИЙН ХЯНАЛТ'),
-              const SizedBox(height: 9),
-              Text(
-                completed
-                    ? '✓ Дүүргийн үзлэгт хамрагдсан'
-                    : overdue
-                        ? '! Хугацаа хэтэрсэн — эргэн холбогдоорой'
-                        : 'Дүүргийн эмнэлэгт очиж үзүүлэх шаардлагатай',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                completed
-                    ? 'Таны дүүргийн үзлэг бүртгэгдсэн байна. Эмчийн зөвлөгөөг “Өмнөх үзлэг” хэсгээс хараарай.'
-                    : 'Хорооны эмчийн өгсөн илгээх бичгийн хугацаанд дүүргийн эмнэлэгт очиж нарийн мэргэжлийн үзлэгт хамрагдах ёстой.',
-                style: TextStyle(fontSize: 12, height: 1.8, color: Theme.of(context).hintColor),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 13),
-        Row(
-          children: [
-            Expanded(child: _tile(context, 'Илгээсэн өдөр', niceDate(r.createdAt))),
-            const SizedBox(width: 10),
-            Expanded(child: _tile(context, 'Очих хугацаа', niceDate(r.dueDate))),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _tile(context, 'Шалтгаан', r.reason.isEmpty ? '—' : r.reason),
-        const SizedBox(height: 16),
-        PrimaryButton(label: 'Хаах', expand: true, onPressed: () => Navigator.pop(context)),
-      ],
+          const SizedBox(height: 16),
+          if (q.status == 'answered')
+            bubble(from: q.repliedBy.isEmpty ? 'Хорооны эмч' : q.repliedBy, text: q.reply, reply: true)
+          else
+            Text(
+              'Таны асуулт хорооны эмчид илгээгдсэн. Хариу ирэхэд “Миний асуултууд” хэсэгт харагдана.',
+              style: nunito(16, 24, 600, EnkhekhColors.body),
+            ),
+          const SizedBox(height: 16),
+          SecondaryButton(label: 'Хаах', onPressed: () => Navigator.pop(ctx)),
+        ],
+      ),
     ),
   );
 }
 
-Widget _tile(BuildContext context, String k, String v) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(13),
-    decoration: BoxDecoration(color: const Color(0xFFF7F9FA), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFFE9EDF0))),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(k, style: const TextStyle(fontSize: 10, color: Color(0xFF9BA5B0))),
-        const SizedBox(height: 7),
-        Text(v, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-      ],
-    ),
-  );
+Future<void> showAskSheet(BuildContext context, AppState state) =>
+    showEnkhekhSheet(context: context, title: 'Асуулт бичих', child: _AskForm(state: state));
+
+class _AskForm extends StatefulWidget {
+  const _AskForm({required this.state});
+  final AppState state;
+
+  @override
+  State<_AskForm> createState() => _AskFormState();
+}
+
+class _AskFormState extends State<_AskForm> with _SheetSaver {
+  final _text = TextEditingController();
+  String _category = questionCategories.first;
+  String? _textError;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final text = _text.text.trim();
+    if (text.length < 8 || text.length > 1500) {
+      setState(() => _textError = 'Асуултаа 8–1500 тэмдэгтээр бичнэ үү.');
+      return;
+    }
+    save(() => widget.state.addQuestion(_category, text), done: 'Асуулт хариуцсан хорооны эмчид илгээгдлээ.');
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Юуны тухай вэ?', style: nunito(16, 24, 700)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final cat in questionCategories)
+                Pill(label: cat, selected: cat == _category, onTap: () => setState(() => _category = cat)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          EnkField(
+            label: 'Асуулт',
+            controller: _text,
+            hint: 'Сайн байна уу, эмч ээ. Би ...',
+            error: _textError,
+            minLines: 4,
+            maxLines: 8,
+            maxLength: 1500,
+            height: 150,
+            onChanged: (_) {
+              if (_textError != null) setState(() => _textError = null);
+            },
+          ),
+          const SizedBox(height: 16),
+          const WarningCallout(notUrgentNote),
+          const SizedBox(height: 16),
+          SheetError(error),
+          PrimaryButton(label: 'Илгээх', busy: busy, onPressed: _send),
+        ],
+      );
 }
 
 // ----------------------------------------------------------------- Past visit

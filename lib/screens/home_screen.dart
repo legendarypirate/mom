@@ -79,7 +79,7 @@ class HomeScreen extends StatelessWidget {
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => QuestionsScreen(state: state))),
             ),
             ActionRow(
-              icon: Icons.import_contacts_rounded,
+              icon: Icons.auto_stories_outlined,
               label: 'Ээжийн зөвлөгөө',
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TipsScreen(state: state))),
             ),

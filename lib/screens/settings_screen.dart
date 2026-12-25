@@ -1,165 +1,114 @@
 import 'package:flutter/material.dart';
 
 import '../state/app_state.dart';
+import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
 import 'sheets.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.state});
   final AppState state;
 
   @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _refreshing = false;
+
+  Future<void> _refresh() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _refreshing = true);
+    final err = await guarded(widget.state.refreshPatient);
+    if (mounted) setState(() => _refreshing = false);
+    toastOn(messenger, err ?? 'Мэдээлэл шинэчлэгдлээ.', error: err != null);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final c = context.colors;
     final p = state.patient;
     final g = state.gest;
-    return ListView(
-      primary: false,
-      padding: tabListPadding(context),
+    final name = p.name.trim();
+    final rows = [
+      ('Эмнэлэг', p.clinic),
+      ('Эмч', p.doctor),
+      ('Хугацаа', '${g.week} долоо хоног ${g.day} өдөр'),
+      ('Төрөх өдөр', niceDate(p.dueDate())),
+      ('Сүүлийн сарын тэмдэг', p.lmp.isEmpty ? '' : niceDate(p.lmp)),
+      ('Нэвтрэх утас', p.phone),
+    ].where((r) => r.$2.trim().isNotEmpty);
+
+    return TabPage(
       children: [
-        PageIntro(
-          eyebrow: 'МИНИЙ ПРОФАЙЛ',
-          title: 'Эхийн мэдээлэл',
-          desc: 'Жирэмсний хугацаа болон хүүхдийн хүйсийг өөрчилж, өнгөний загварыг туршаарай.',
-          action: SecondaryButton(label: 'Засах', expand: false, icon: Icons.edit, onPressed: () => showProfileSheet(context, state)),
-        ),
-        AppCard(
-          child: Column(
-            children: [
-              Row(
+        const PageTitle('Профайл'),
+        Row(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: EnkhekhColors.paper,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: c.line),
+              ),
+              child: name.isEmpty
+                  ? Icon(Icons.person_outline_rounded, size: 30, color: c.tileText)
+                  : ExcludeSemantics(child: Text(name.characters.first.toUpperCase(), style: nunito(24, 32, 800, c.tileText))),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 55,
-                    height: 55,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: state.colors.soft, borderRadius: BorderRadius.circular(13)),
-                    child: Text('Э', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: state.colors.strong)),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(p.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-                        Text('Жирэмсний цахим дэвтэр · ${p.id}', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
-                      ],
-                    ),
-                  ),
+                  if (name.isNotEmpty) Text(name, style: nunito(20, 27, 800)),
+                  Text('Дэвтрийн дугаар: ${p.id}', style: nunito(15, 22, 600, EnkhekhColors.sub)),
                 ],
               ),
-              const SizedBox(height: 18),
-              _row('Хяналтын байгууллага', p.clinic),
-              _row('Эмч', p.doctor),
-              _row('Жирэмсний хугацаа', '${g.week} долоо хоног ${g.day} өдөр'),
-              _row('Сүүлийн сарын тэмдгийн эхний өдөр', niceDate(p.lmp)),
-              _row('Төрөх тооцоолсон өдөр', niceDate(p.dueDate())),
-              _row('Хүүхдийн хүйс', p.genderText),
-            ],
-          ),
+            ),
+          ],
         ),
-        const SizedBox(height: 15),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Хүүхдийн хүйс, өнгөний загвар', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text('Хүйсийг зөвхөн эмч баталгаажуулсан үед оруулаарай. Одоогоор тодорхойгүй бол зөөлөн саармаг өнгөтэй байна.', style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  _gender(context, 'unknown', '♡', 'Тодорхойгүй', 'Neutral theme'),
-                  const SizedBox(width: 8),
-                  _gender(context, 'girl', '👸', 'Гүнж · ягаан', 'Princess theme'),
-                  const SizedBox(width: 8),
-                  _gender(context, 'boy', '🤴', 'Ханхүү · цэнхэр', 'Prince theme'),
-                ],
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 15),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Миний өгөгдөл', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text('Мэдээлэл сервертэй холбогдож хадгалагдана. Эмчийн бүртгэсэн карт, үзлэг, асуултын хариу эндээс шинэчлэгдэнэ.', style: TextStyle(fontSize: 11, height: 1.65, color: Theme.of(context).hintColor)),
-              const SizedBox(height: 10),
-              const SoftCallout('Эхийн аппд эмчийн дотоод үнэлгээ, бусад эхийн бүртгэл, бүрэн өгөгдлийн экспорт харагдахгүй.'),
-              const SizedBox(height: 12),
-              SecondaryButton(
-                label: 'Мэдээлэл шинэчлэх',
-                expand: true,
-                onPressed: () async {
-                  final err = await state.refreshPatient();
-                  if (!context.mounted) return;
-                  toast(context, err ?? 'Мэдээлэл шинэчлэгдлээ.', error: err != null);
-                },
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 17),
-        AppCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Миний нэвтрэх эрх', style: TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 4),
-                    Text('${state.patient.phone} · Эхийн апп', style: const TextStyle(fontSize: 11, color: Color(0xFF858091))),
-                  ],
-                ),
-              ),
-              SecondaryButton(label: 'Гарах', expand: false, onPressed: state.logout),
-            ],
-          ),
+        const SizedBox(height: 16),
+        RowsCard(rows: [for (final (label, value) in rows) InfoRow(label: label, value: value)]),
+        const SizedBox(height: 16),
+        Text('Энэ мэдээллийг зөвхөн хорооны эмч засна.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+        const SizedBox(height: 16),
+        RowsCard(
+          rows: [
+            ActionRow(
+              icon: Icons.favorite_border_rounded,
+              label: 'Хүүхдийн хүйс',
+              fontSize: 16,
+              minHeight: 60,
+              trailing: Text(genderLabel(p.gender), style: nunito(16, 24, 700, EnkhekhColors.sub)),
+              onTap: () => showProfileSheet(context, state),
+            ),
+            ActionRow(
+              icon: Icons.refresh_rounded,
+              label: 'Мэдээлэл шинэчлэх',
+              fontSize: 16,
+              minHeight: 60,
+              arrow: false,
+              trailing: _refreshing
+                  ? SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.6, color: c.fill))
+                  : null,
+              onTap: _refreshing ? null : _refresh,
+            ),
+            ActionRow(
+              icon: Icons.logout_rounded,
+              label: 'Гарах',
+              fontSize: 16,
+              minHeight: 60,
+              arrow: false,
+              color: EnkhekhColors.dangerText,
+              onTap: () => showLogoutSheet(context, state),
+            ),
+          ],
         ),
       ],
-    );
-  }
-
-  Widget _row(String k, String v) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      child: Row(
-        children: [
-          Expanded(child: Text(k, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800))),
-          Flexible(child: Text(v, textAlign: TextAlign.right, style: const TextStyle(fontSize: 12, color: Color(0xFF8D8291)))),
-        ],
-      ),
-    );
-  }
-
-  Widget _gender(BuildContext context, String value, String emoji, String title, String sub) {
-    final selected = state.patient.gender == value;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () async {
-          final err = await state.setGender(value);
-          if (context.mounted && err != null) toast(context, err, error: true);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 6),
-          decoration: BoxDecoration(
-            color: selected ? state.colors.soft : Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: selected ? state.colors.primary : state.colors.line),
-          ),
-          child: Column(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 25)),
-              const SizedBox(height: 5),
-              Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: selected ? state.colors.strong : Theme.of(context).hintColor)),
-              Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 9, color: Theme.of(context).hintColor)),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

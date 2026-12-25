@@ -126,7 +126,6 @@ class AppCard extends StatelessWidget {
     this.color,
     this.borderColor,
     this.onTap,
-    this.gradient,
   });
 
   final Widget child;
@@ -135,7 +134,6 @@ class AppCard extends StatelessWidget {
   final Color? color;
   final Color? borderColor;
   final VoidCallback? onTap;
-  final Gradient? gradient; // LEGACY
 
   @override
   Widget build(BuildContext context) {
@@ -277,12 +275,10 @@ class WarningCallout extends StatelessWidget {
 }
 
 class EmptyState extends StatelessWidget {
-  const EmptyState({super.key, required this.icon, required this.title, required this.desc, this.action, this.onAction});
+  const EmptyState({super.key, required this.icon, required this.title, required this.desc});
   final IconData icon;
   final String title;
   final String desc;
-  final String? action; // LEGACY
-  final VoidCallback? onAction; // LEGACY
 
   @override
   Widget build(BuildContext context) {
@@ -315,9 +311,7 @@ class _WideButton extends StatelessWidget {
     this.radius = 16,
     this.fontSize = 17,
     this.border,
-    this.expand = true,
   });
-  final bool expand;
   final String label;
   final VoidCallback? onPressed;
   final Color bg;
@@ -332,7 +326,7 @@ class _WideButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: expand ? double.infinity : null,
+      width: double.infinity,
       child: TextButton(
         onPressed: busy ? null : onPressed,
         style: TextButton.styleFrom(
@@ -378,7 +372,6 @@ class PrimaryButton extends StatelessWidget {
     this.busy = false,
     this.height = 56,
     this.fontSize = 17,
-    this.expand = true, // LEGACY
   });
   final String label;
   final VoidCallback? onPressed;
@@ -386,7 +379,6 @@ class PrimaryButton extends StatelessWidget {
   final bool busy;
   final double height;
   final double fontSize;
-  final bool expand;
 
   @override
   Widget build(BuildContext context) => _WideButton(
@@ -396,7 +388,6 @@ class PrimaryButton extends StatelessWidget {
         busy: busy,
         height: height,
         fontSize: fontSize,
-        expand: expand,
         bg: context.colors.fill,
         fg: EnkhekhColors.paper,
       );
@@ -404,15 +395,14 @@ class PrimaryButton extends StatelessWidget {
 
 /// Neutral button.
 class SecondaryButton extends StatelessWidget {
-  const SecondaryButton({super.key, required this.label, required this.onPressed, this.icon, this.expand = true});
+  const SecondaryButton({super.key, required this.label, required this.onPressed, this.icon});
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final bool expand; // LEGACY
 
   @override
   Widget build(BuildContext context) =>
-      _WideButton(label: label, onPressed: onPressed, icon: icon, expand: expand, bg: EnkhekhColors.neutral, fg: EnkhekhColors.ink);
+      _WideButton(label: label, onPressed: onPressed, icon: icon, bg: EnkhekhColors.neutral, fg: EnkhekhColors.ink);
 }
 
 class DangerButton extends StatelessWidget {
@@ -714,7 +704,7 @@ class InfoRow extends StatelessWidget {
               Expanded(child: Text(label, style: nunito(15, 22, 600, EnkhekhColors.sub))),
               const SizedBox(width: 14),
               ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.64),
+                constraints: BoxConstraints(maxWidth: box.maxWidth * 0.67),
                 child: Text(value, textAlign: TextAlign.right, style: nunito(16, 24, 700)),
               ),
             ],
@@ -955,8 +945,6 @@ class FieldError extends StatelessWidget {
   }
 }
 
-InputDecoration enkhekhInput(String hint) => InputDecoration(hintText: hint); // LEGACY
-
 /// Text field with its label above and its error below.
 class EnkField extends StatelessWidget {
   const EnkField({
@@ -1024,6 +1012,7 @@ class EnkField extends StatelessWidget {
             onSubmitted: onSubmitted,
             obscureText: obscure,
             autofillHints: autofillHints,
+            textAlignVertical: multi ? TextAlignVertical.top : null,
             minLines: obscure ? 1 : minLines,
             maxLines: obscure ? 1 : maxLines,
             style: multi ? nunito(17, 26, 600) : nunito(18, 27, 700),
@@ -1189,143 +1178,5 @@ Future<String?> guarded(Future<String?> Function() action) async {
     return await action();
   } catch (_) {
     return 'Алдаа гарлаа.';
-  }
-}
-
-// ------------------------------------------------------------ LEGACY WIDGETS
-
-class Eyebrow extends StatelessWidget {
-  const Eyebrow(this.text, {super.key, this.color});
-  final String text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(
-        fontSize: 10,
-        fontWeight: FontWeight.w800,
-        letterSpacing: 1.05,
-        color: color ?? Theme.of(context).colorScheme.secondary,
-      ),
-    );
-  }
-}
-
-class PageIntro extends StatelessWidget {
-  const PageIntro({super.key, required this.eyebrow, required this.title, required this.desc, this.action});
-  final String eyebrow;
-  final String title;
-  final String desc;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = Theme.of(context).colorScheme.onSurface;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 19),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Eyebrow(eyebrow),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 7),
-                    Text(title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: -1.05, height: 1.2, color: ink)),
-                    const SizedBox(height: 9),
-                    Text(desc, style: TextStyle(fontSize: 11, height: 1.65, color: Theme.of(context).hintColor)),
-                  ],
-                ),
-              ),
-              ?action,
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class SectionHead extends StatelessWidget {
-  const SectionHead({super.key, required this.title, this.actionLabel, this.onAction, this.accent});
-  final String title;
-  final String? actionLabel;
-  final VoidCallback? onAction;
-  final bool? accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 13),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.62)),
-                  if (accent == true)
-                    TextSpan(text: ' ♡', style: TextStyle(color: Theme.of(context).colorScheme.primary, fontSize: 18, fontWeight: FontWeight.w800)),
-                ],
-              ),
-            ),
-          ),
-          if (actionLabel != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.secondary,
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(0, 32),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11),
-              ),
-              child: Row(children: [Text(actionLabel!), const Icon(Icons.arrow_forward, size: 14)]),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class IconBox extends StatelessWidget {
-  const IconBox({super.key, required this.icon, this.color, this.bg, this.size = 39});
-  final IconData icon;
-  final Color? color;
-  final Color? bg;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(color: bg ?? c.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(13)),
-      child: Icon(icon, color: color ?? c.secondary, size: size * 0.48),
-    );
-  }
-}
-
-class SoftCallout extends StatelessWidget {
-  const SoftCallout(this.text, {super.key, this.color});
-  final String text;
-  final Color? color;
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Text(text, style: TextStyle(fontSize: 11, height: 1.65, color: color ?? const Color(0xFF7D7783))),
-    );
   }
 }
