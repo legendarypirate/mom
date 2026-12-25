@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/content.dart';
 import '../state/app_state.dart';
+import '../theme/enkhekh_theme.dart';
 import '../utils/dates.dart';
 import '../widgets/common.dart';
 import 'protocol_screen.dart';
@@ -169,7 +170,7 @@ class TrackerScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? Colors.white : state.colors.ink)),
+                      Text('$n', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: active ? Colors.white : EnkhekhColors.ink)),
                       Text('7 хон', style: TextStyle(fontSize: 10, color: active ? Colors.white70 : const Color(0xFF9B95A1))),
                     ],
                   ),
