@@ -47,7 +47,7 @@ class _BottomMenu extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(4, 8, 4, safe > 20 ? safe : 20),
       decoration: BoxDecoration(
         color: EnkhekhColors.paper,
-        border: Border(top: BorderSide(color: context.colors.line)),
+        border: Border(top: BorderSide(color: context.colors.track)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,7 +65,7 @@ class _BottomMenu extends StatelessWidget {
   Widget _tab(BuildContext context, MomTab tab, IconData icon, String label, {bool dot = false}) {
     final c = context.colors;
     final selected = state.tab == tab;
-    final color = selected ? c.strong : EnkhekhColors.sub;
+    final color = selected ? c.strong : context.colors.sub;
     return Expanded(
       child: Semantics(
         button: true,
@@ -86,7 +86,7 @@ class _BottomMenu extends StatelessWidget {
                       Container(
                         width: 52,
                         height: 30,
-                        decoration: BoxDecoration(color: selected ? c.soft : null, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: selected ? c.tint : null, borderRadius: BorderRadius.circular(12)),
                         child: Icon(icon, size: icon == Icons.calendar_today_outlined ? 20 : 24, color: color),
                       ),
                       if (dot)

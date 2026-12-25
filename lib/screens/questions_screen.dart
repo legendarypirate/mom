@@ -42,7 +42,7 @@ class QuestionsScreen extends StatelessWidget {
               ],
             ],
             const SizedBox(height: 16),
-            Text(notUrgentNote, style: nunito(14, 21, 600, EnkhekhColors.sub)),
+            Text(notUrgentNote, style: nunito(14, 21, 600, context.colors.sub)),
           ],
         );
       },
@@ -70,7 +70,7 @@ class _QuestionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(shortDate(isoDay(q.createdAt)), style: nunito(15, 22, 700, EnkhekhColors.sub))),
+                Expanded(child: Text(shortDate(isoDay(q.createdAt)), style: nunito(15, 22, 700, context.colors.sub))),
                 const SizedBox(width: 10),
                 BadgeChip(
                   unread ? 'Шинэ хариу' : (answered ? 'Хариулсан' : 'Хүлээж байна'),

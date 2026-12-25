@@ -47,24 +47,18 @@ class HomeScreen extends StatelessWidget {
             _Quick(
               icon: Icons.monitor_heart_outlined,
               label: 'Даралт, жин',
-              color: EnkhekhColors.lavender,
-              bg: EnkhekhColors.lavenderBg,
               onTap: () => showBpSheet(context, state),
             ),
             const SizedBox(width: 10),
             _Quick(
               icon: Icons.sentiment_satisfied_alt_outlined,
               label: 'Мэдрэмж',
-              color: EnkhekhColors.peach,
-              bg: EnkhekhColors.peachBg,
               onTap: () => showMoodSheet(context, state),
             ),
             const SizedBox(width: 10),
             _Quick(
               icon: Icons.favorite_border_rounded,
               label: 'Хөдөлгөөн',
-              color: EnkhekhColors.good,
-              bg: EnkhekhColors.mintBg,
               onTap: () => showKickSheet(context, state),
             ),
           ],
@@ -163,7 +157,7 @@ class _WeekCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text('долоо хоног', style: nunito(20, 26, 800)),
                     const SizedBox(height: 4),
-                    Text('${g.day} өдөр', style: nunito(16, 24, 600, EnkhekhColors.sub)),
+                    Text('${g.day} өдөр', style: nunito(16, 24, 600, context.colors.sub)),
                   ],
                 ),
               ),
@@ -187,7 +181,7 @@ class _WeekCard extends StatelessWidget {
             spacing: 12,
             children: [
               Text('Төрөх өдөр: ${monthDay(state.patient.dueDate())}', style: nunito(15, 22, 700)),
-              Text('${g.remaining} хоног', style: nunito(15, 22, 700, EnkhekhColors.sub)),
+              Text('${g.remaining} хоног', style: nunito(15, 22, 700, context.colors.sub)),
             ],
           ),
         ],
@@ -249,7 +243,7 @@ class _NextVisit extends StatelessWidget {
       child: Row(
         children: [
           if (d == null)
-            IconTile(icon: Icons.calendar_today_outlined, color: c.strong, bg: c.soft)
+            const IconTile(icon: Icons.calendar_today_outlined)
           else
             DateTile(day: d.day, month: d.month),
           const SizedBox(width: 16),
@@ -260,11 +254,11 @@ class _NextVisit extends StatelessWidget {
                 if (a == null) ...[
                   Text('Дараагийн үзлэг товлогдоогүй', style: nunito(17, 24, 800)),
                   const SizedBox(height: 2),
-                  Text('Өрхийн эмчтэйгээ холбогдоорой', style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                  Text('Өрхийн эмчтэйгээ холбогдоорой', style: nunito(15, 22, 600, context.colors.sub)),
                 ] else ...[
                   Text(a.time.isEmpty ? 'Цаг тодорхойгүй' : '${a.time} цагт', style: nunito(17, 24, 800)),
                   const SizedBox(height: 2),
-                  Text(a.place.isEmpty ? 'Байршил тодорхойгүй' : a.place, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                  Text(a.place.isEmpty ? 'Байршил тодорхойгүй' : a.place, style: nunito(15, 22, 600, context.colors.sub)),
                   const SizedBox(height: 2),
                   Text(daysLeft(a.date), style: nunito(15, 22, 700, c.strong)),
                 ],
@@ -280,11 +274,9 @@ class _NextVisit extends StatelessWidget {
 }
 
 class _Quick extends StatelessWidget {
-  const _Quick({required this.icon, required this.label, required this.color, required this.bg, required this.onTap});
+  const _Quick({required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
-  final Color color;
-  final Color bg;
   final VoidCallback onTap;
 
   @override
@@ -297,7 +289,7 @@ class _Quick extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(4, 16, 4, 14),
           child: Column(
             children: [
-              IconTile(icon: icon, color: color, bg: bg, size: 52),
+              IconTile(icon: icon, size: 52),
               const SizedBox(height: 10),
               // The same height in all three, also when one label is shrunk to fit.
               SizedBox(

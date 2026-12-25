@@ -16,7 +16,7 @@ class PageBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return ColoredBox(
-      color: c.bg,
+      color: c.page.first,
       child: Stack(
         children: [
           Positioned(
@@ -26,7 +26,7 @@ class PageBackground extends StatelessWidget {
             height: 420,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.soft, c.bg]),
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.tint, c.page.first]),
               ),
             ),
           ),
@@ -144,7 +144,7 @@ class AppCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: borderColor ?? context.colors.line),
+        side: BorderSide(color: borderColor ?? context.colors.track),
       ),
       child: SizedBox(
         width: double.infinity,
@@ -167,7 +167,7 @@ class RowsCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, color: context.colors.line),
+            if (i > 0) Divider(height: 1, thickness: 1, color: context.colors.track),
             rows[i],
           ],
         ],
@@ -210,7 +210,7 @@ class _ExpandCardState extends State<ExpandCard> {
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Row(
                     children: [
-                      Expanded(child: Text(widget.title, style: nunito(17, 24, 800, widget.accent ? c.strong : EnkhekhColors.ink))),
+                      Expanded(child: Text(widget.title, style: nunito(17, 24, 800, widget.accent ? c.strong : context.colors.ink))),
                       const SizedBox(width: 12),
                       Icon(_open ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 24, color: c.strong),
                     ],
@@ -282,15 +282,14 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return AppCard(
       child: Column(
         children: [
-          IconTile(icon: icon, color: c.strong, bg: c.soft),
+          IconTile(icon: icon),
           const SizedBox(height: 12),
           Text(title, textAlign: TextAlign.center, style: nunito(17, 24, 800)),
           const SizedBox(height: 4),
-          Text(desc, textAlign: TextAlign.center, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+          Text(desc, textAlign: TextAlign.center, style: nunito(15, 22, 600, context.colors.sub)),
         ],
       ),
     );
@@ -402,7 +401,7 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      _WideButton(label: label, onPressed: onPressed, icon: icon, bg: EnkhekhColors.neutral, fg: EnkhekhColors.ink);
+      _WideButton(label: label, onPressed: onPressed, icon: icon, bg: context.colors.tint, fg: context.colors.ink);
 }
 
 class DangerButton extends StatelessWidget {
@@ -491,7 +490,7 @@ class SquareIconButton extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
-          side: bordered ? BorderSide(color: c.line) : BorderSide.none,
+          side: bordered ? BorderSide(color: c.track) : BorderSide.none,
         ),
         child: Semantics(
           button: true,
@@ -525,7 +524,7 @@ class Pill extends StatelessWidget {
       child: Material(
         color: selected ? c.fill : EnkhekhColors.paper,
         clipBehavior: Clip.antiAlias,
-        shape: StadiumBorder(side: BorderSide(color: selected ? c.fill : EnkhekhColors.choiceBorder)),
+        shape: StadiumBorder(side: BorderSide(color: selected ? c.fill : context.colors.choice)),
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
@@ -535,7 +534,7 @@ class Pill extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: Text(label, style: nunito(15, 21, 800, selected ? EnkhekhColors.paper : EnkhekhColors.ink)),
+                child: Text(label, style: nunito(15, 21, 800, selected ? EnkhekhColors.paper : context.colors.ink)),
               ),
             ),
           ),
@@ -584,7 +583,7 @@ class SegmentedTabs extends StatelessWidget {
                             child: Center(
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
-                                child: Text(label, style: nunito(fontSize, fontSize + 4, 800, key == value ? c.strong : c.tabsText)),
+                                child: Text(label, style: nunito(fontSize, fontSize + 4, 800, key == value ? c.strong : c.ink)),
                               ),
                             ),
                           ),
@@ -643,18 +642,16 @@ class CountBadge extends StatelessWidget {
 }
 
 class IconTile extends StatelessWidget {
-  const IconTile({super.key, required this.icon, required this.color, required this.bg, this.size = 50});
+  const IconTile({super.key, required this.icon, this.size = 50});
   final IconData icon;
-  final Color color;
-  final Color bg;
   final double size;
 
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-        child: Icon(icon, size: size * 0.54, color: color),
+        decoration: BoxDecoration(color: context.colors.tile, borderRadius: BorderRadius.circular(16)),
+        child: Icon(icon, size: size * 0.54, color: context.colors.fill),
       );
 }
 
@@ -673,13 +670,13 @@ class DateTile extends StatelessWidget {
       width: width,
       constraints: const BoxConstraints(minHeight: 72),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-      decoration: BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: c.tint, borderRadius: BorderRadius.circular(16)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text('$day', style: nunito(daySize, daySize + 6, 800, c.tileText))),
-          FittedBox(fit: BoxFit.scaleDown, child: Text('$month-р сар', style: nunito(14, 20, 700, c.tileText))),
+          FittedBox(fit: BoxFit.scaleDown, child: Text('$day', style: nunito(daySize, daySize + 6, 800, c.strong))),
+          FittedBox(fit: BoxFit.scaleDown, child: Text('$month-р сар', style: nunito(14, 20, 700, c.strong))),
         ],
       ),
     );
@@ -701,7 +698,7 @@ class InfoRow extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) => Row(
             children: [
-              Expanded(child: Text(label, style: nunito(15, 22, 600, EnkhekhColors.sub))),
+              Expanded(child: Text(label, style: nunito(15, 22, 600, context.colors.sub))),
               const SizedBox(width: 14),
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: box.maxWidth * (MediaQuery.textScalerOf(context).scale(1) > 1.1 ? 0.6 : 0.67)),
@@ -754,7 +751,7 @@ class ActionRow extends StatelessWidget {
               children: [
                 Icon(icon, size: 25, color: accent),
                 const SizedBox(width: 14),
-                Expanded(child: Text(label, style: nunito(fontSize, 24, color == null ? 700 : 800, color ?? EnkhekhColors.ink))),
+                Expanded(child: Text(label, style: nunito(fontSize, 24, color == null ? 700 : 800, color ?? context.colors.ink))),
                 if (trailing != null) ...[const SizedBox(width: 10), trailing!],
                 if (arrow) ...[const SizedBox(width: 8), Icon(Icons.chevron_right_rounded, size: 26, color: accent)],
               ],
@@ -783,7 +780,7 @@ class CheckRow extends StatelessWidget {
         child: Container(
           constraints: const BoxConstraints(minHeight: 54),
           padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.hairline))),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.track))),
           child: Row(
             children: [
               Container(
@@ -792,7 +789,7 @@ class CheckRow extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: checked && !busy ? EnkhekhColors.good : EnkhekhColors.paper,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(width: 2, color: checked ? EnkhekhColors.good : EnkhekhColors.fieldBorder),
+                  border: Border.all(width: 2, color: checked ? EnkhekhColors.good : context.colors.field),
                 ),
                 child: busy
                     ? Padding(
@@ -809,7 +806,7 @@ class CheckRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(label, style: nunito(16, 23, 700)),
-                    if (note != null) Text(note!, style: nunito(14, 21, 600, EnkhekhColors.sub)),
+                    if (note != null) Text(note!, style: nunito(14, 21, 600, context.colors.sub)),
                   ],
                 ),
               ),
@@ -886,11 +883,11 @@ class NumberedPoint extends StatelessWidget {
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: c.soft, borderRadius: BorderRadius.circular(12)),
-          child: Text('$number', style: nunito(16, 24, 800, c.tileText)),
+          decoration: BoxDecoration(color: c.tint, borderRadius: BorderRadius.circular(12)),
+          child: Text('$number', style: nunito(16, 24, 800, c.strong)),
         ),
         const SizedBox(width: 14),
-        Expanded(child: Text(text, style: nunito(16, 24, 600, EnkhekhColors.body))),
+        Expanded(child: Text(text, style: nunito(16, 24, 600))),
       ],
     );
   }
@@ -1018,7 +1015,7 @@ class EnkField extends StatelessWidget {
             style: multi ? nunito(17, 26, 600) : nunito(18, 27, 700),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: multi ? nunito(17, 26, 600, EnkhekhColors.hint) : nunito(18, 27, 700, EnkhekhColors.hint),
+              hintStyle: multi ? nunito(17, 26, 600, context.colors.sub) : nunito(18, 27, 700, context.colors.sub),
               filled: true,
               fillColor: EnkhekhColors.paper,
               isDense: true,
@@ -1028,7 +1025,7 @@ class EnkField extends StatelessWidget {
                   : EdgeInsets.symmetric(horizontal: 15, vertical: (height - 27) / 2),
               suffixIcon: suffix,
               suffixIconConstraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              enabledBorder: border(bad ? EnkhekhColors.danger : EnkhekhColors.fieldBorder, 1.5),
+              enabledBorder: border(bad ? EnkhekhColors.danger : context.colors.field, 1.5),
               focusedBorder: border(bad ? EnkhekhColors.danger : context.colors.fill, 2),
             ),
           ),
@@ -1053,7 +1050,7 @@ class PickerRow extends StatelessWidget {
     return Semantics(
       button: true,
       child: Material(
-        color: c.soft,
+        color: c.tint,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -1114,7 +1111,7 @@ Future<T?> showEnkhekhSheet<T>({
     context: context,
     isScrollControlled: true,
     backgroundColor: EnkhekhColors.paper,
-    barrierColor: EnkhekhColors.barrier,
+    barrierColor: context.colors.barrier,
     elevation: 0,
     clipBehavior: Clip.antiAlias,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
@@ -1142,8 +1139,8 @@ Future<T?> showEnkhekhSheet<T>({
                         size: 44,
                         radius: 14,
                         iconSize: 24,
-                        bg: EnkhekhColors.neutral,
-                        fg: EnkhekhColors.sub,
+                        bg: context.colors.tint,
+                        fg: context.colors.sub,
                         bordered: false,
                       ),
                     ],
@@ -1168,7 +1165,7 @@ void toast(BuildContext context, String message, {bool error = false}) =>
     toastOn(ScaffoldMessenger.of(context), message, error: error);
 
 void toastOn(ScaffoldMessengerState messenger, String message, {bool error = false}) {
-  messenger.showSnackBar(SnackBar(content: Text(message), backgroundColor: error ? EnkhekhColors.dangerText : EnkhekhColors.ink));
+  messenger.showSnackBar(SnackBar(content: Text(message), backgroundColor: error ? EnkhekhColors.dangerText : null));
 }
 
 /// Runs an action that returns an error text, and turns anything unexpected

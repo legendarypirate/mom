@@ -151,7 +151,7 @@ class _OtherCard extends StatelessWidget {
         children: [
           Text(shortDate(a.date), style: nunito(15, 22, 800, context.colors.strong)),
           Text(a.title, style: nunito(16, 24, 800)),
-          Text('${_time(a)} · ${_place(a)}', style: nunito(15, 22, 600, EnkhekhColors.sub)),
+          Text('${_time(a)} · ${_place(a)}', style: nunito(15, 22, 600, context.colors.sub)),
         ],
       ),
     );
@@ -177,7 +177,7 @@ class _PastCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(niceDate(v.date), style: nunito(15, 22, 700, EnkhekhColors.sub))),
+                Expanded(child: Text(niceDate(v.date), style: nunito(15, 22, 700, context.colors.sub))),
                 const SizedBox(width: 10),
                 BadgeChip(v.ack ? 'Танилцсан' : 'Шинэ заавар', good: v.ack),
               ],
@@ -186,7 +186,7 @@ class _PastCard extends StatelessWidget {
             Text(v.title, style: nunito(18, 27, 800)),
             if (summary.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: nunito(16, 24, 600, EnkhekhColors.body)),
+              Text(summary, maxLines: 2, overflow: TextOverflow.ellipsis, style: nunito(16, 24, 600)),
             ],
             const SizedBox(height: 12),
             Row(
@@ -262,7 +262,7 @@ class _CalendarCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(13),
                     border: iso == todayIso() ? Border.all(color: c.fill, width: 2) : null,
                   ),
-                  child: Text('$n', style: nunito(16, 22, 700, selected ? EnkhekhColors.paper : EnkhekhColors.ink)),
+                  child: Text('$n', style: nunito(16, 22, 700, selected ? EnkhekhColors.paper : context.colors.ink)),
                 ),
                 const SizedBox(height: 3),
                 Row(
@@ -327,7 +327,7 @@ class _CalendarCard extends StatelessWidget {
           Row(
             children: [
               for (final d in _weekdays)
-                Expanded(child: Text(d, textAlign: TextAlign.center, style: nunito(14, 21, 700, EnkhekhColors.sub))),
+                Expanded(child: Text(d, textAlign: TextAlign.center, style: nunito(14, 21, 700, context.colors.sub))),
             ],
           ),
           for (var r = 0; r < rows; r++) ...[
@@ -359,13 +359,13 @@ class _CalendarCard extends StatelessWidget {
                   children: [
                     _Dot(color: color, size: 9),
                     const SizedBox(width: 6),
-                    Text(label, style: nunito(14, 21, 600, EnkhekhColors.sub)),
+                    Text(label, style: nunito(14, 21, 600, context.colors.sub)),
                   ],
                 ),
             ],
           ),
           const SizedBox(height: 14),
-          Divider(height: 1, thickness: 1, color: c.line),
+          Divider(height: 1, thickness: 1, color: c.track),
           const SizedBox(height: 14),
           Text(shortDate(state.calDate), style: nunito(16, 24, 800)),
           ..._dayItems(context),
@@ -379,7 +379,7 @@ class _CalendarCard extends StatelessWidget {
     final date = state.calDate;
     Widget text(String t) => Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Text(t, style: nunito(16, 24, 600, EnkhekhColors.body)),
+          child: Text(t, style: nunito(16, 24, 600)),
         );
 
     final items = <Widget>[
@@ -402,7 +402,7 @@ class _CalendarCard extends StatelessWidget {
         if (k.date == date) text(['Хөдөлгөөн', k.time, '${k.count} удаа', if (k.note.isNotEmpty) k.note].join(' · ')),
       if (p.dueDate() == date) ...[
         text('Тооцоолсон төрөх өдөр'),
-        Text('Ойролцоолол. Эмчийн бодит төлөвлөгөө давуу.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+        Text('Ойролцоолол. Эмчийн бодит төлөвлөгөө давуу.', style: nunito(14, 21, 600, context.colors.sub)),
       ],
     ];
     return items.isEmpty ? [text('Энэ өдөр товлолт, тэмдэглэл алга.')] : items;

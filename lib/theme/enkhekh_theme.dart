@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 enum BabyTheme { unknown, girl, boy }
@@ -6,51 +9,87 @@ enum BabyTheme { unknown, girl, boy }
 /// static ones are the same in both themes.
 class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   const EnkhekhColors({
-    required this.fill,
+    required this.ink,
+    required this.sub,
     required this.strong,
-    required this.tileText,
-    required this.soft,
-    required this.line,
-    required this.hairline,
+    required this.fill,
+    required this.field,
+    required this.glass,
+    required this.glassLine,
+    required this.tile,
     required this.tabsBg,
-    required this.tabsText,
     required this.track,
     required this.bar,
-    required this.bg,
+    required this.nav,
+    required this.choice,
+    required this.sheet,
+    required this.sheetEdge,
+    required this.tint,
+    required this.barrier,
+    required this.page,
+    required this.glow,
+    required this.petals,
   });
 
-  /// Main buttons, selected day, selected chip.
+  /// Titles and body text. The only color for text straight on the page.
+  final Color ink;
+
+  /// Secondary text, placeholder, inactive tab.
+  final Color sub;
+
+  /// Links, arrows, active tab, accent text.
+  final Color strong;
+
+  /// Main buttons, selected day, selected chip, icons on tiles.
   final Color fill;
 
-  /// Links, icons, active tab, accent text.
-  final Color strong;
-  final Color tileText;
-  final Color soft;
-  final Color line;
-  final Color hairline;
+  /// Border of inputs and empty checkboxes.
+  final Color field;
+
+  /// See-through card, from the top left to the bottom right.
+  final List<Color> glass;
+  final Color glassLine;
+
+  /// Icon and date tiles, the active menu item.
+  final Color tile;
   final Color tabsBg;
-  final Color tabsText;
+
+  /// Progress track, lines inside cards.
   final Color track;
   final Color bar;
-  final Color bg;
+  final Color nav;
+
+  /// Border of a choice that is not selected.
+  final Color choice;
+
+  /// Pop-up background, from top to bottom. Solid.
+  final List<Color> sheet;
+  final Color sheetEdge;
+
+  /// On pop-ups: picker rows, neutral buttons, the selected choice.
+  final Color tint;
+  final Color barrier;
+
+  /// Page background, from top to bottom, with three soft lights on it.
+  final List<Color> page;
+  final List<Color> glow;
+  final List<Color> petals;
 
   static const paper = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF342A3A);
-  static const body = Color(0xFF574B5D);
-  static const sub = Color(0xFF6B5F70);
-  static const fieldBorder = Color(0xFFB79AA8);
-  static const choiceBorder = Color(0xFFDCC6D0);
-  static const hint = Color(0xFF756A7A);
-  static const neutral = Color(0xFFF7F1F4);
-  static const barrier = Color(0x80342A3A);
+  static const tabOn = Color(0xEBFFFAFC);
+  static const input = Color(0xB3FFFAFC);
+  static const box = Color(0x99FFFAFC);
+
+  /// Cards and choices on a pop-up that are not selected.
+  static const light = Color(0x73FFFFFF);
 
   static const danger = Color(0xFFB3303F);
   static const dangerText = Color(0xFF9B2F3C);
   static const dangerBody = Color(0xFF6A4047);
-  static const dangerBg = Color(0xFFFFF3F3);
-  static const dangerBorder = Color(0xFFF2C9CC);
-  static const dangerLine = Color(0xFFF2D9DB);
-  static const dangerOutline = Color(0xFFE3A6AC);
+  static const dangerBg = Color(0xFFFFECEE);
+  static const dangerBorder = Color(0xFFD98A93);
+  static const dangerLine = Color(0xFFE9B9BF);
+  static const dangerOutline = Color(0xFFC9727C);
 
   static const good = Color(0xFF2E7A5C);
   static const goodText = Color(0xFF1F5C46);
@@ -64,50 +103,61 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   static const amberBorder = Color(0xFFF0DDB4);
   static const dueDot = Color(0xFFB7791F);
 
-  // Icon tiles.
-  static const lavender = Color(0xFF6A57A6);
-  static const lavenderBg = Color(0xFFF1ECFF);
-  static const peach = Color(0xFFB4584B);
-  static const peachBg = Color(0xFFFFF0E9);
-  static const mintBg = Color(0xFFE9F8F1);
-  static const sky = Color(0xFF2C6491);
-  static const skyBg = Color(0xFFE7F4FF);
-
-  // Swatches in the gender sheet and the login picture background.
+  // Swatches in the gender sheet.
   static const swatchUnknown = Color(0xFFF1C9D8);
   static const swatchGirl = Color(0xFFCF799D);
   static const swatchBoy = Color(0xFF6FA6D3);
-  static const loginBg = Color(0xFFFDEBF1);
 
   static const pink = EnkhekhColors(
-    fill: Color(0xFFA94F79),
-    strong: Color(0xFF9A446B),
-    tileText: Color(0xFF8E3D62),
-    soft: Color(0xFFFFE9F0),
-    line: Color(0xFFF4DFE8),
-    hairline: Color(0xFFF8EBF1),
-    tabsBg: Color(0xFFF8E3EB),
-    tabsText: Color(0xFF6B4F60),
-    track: Color(0xFFFBE3EC),
-    bar: Color(0xFFCF799D),
-    bg: Color(0xFFFFFAFC),
+    ink: Color(0xFF5E1A3E),
+    sub: Color(0xFF6B2C4C),
+    strong: Color(0xFF8A2A58),
+    fill: Color(0xFFA33A6C),
+    field: Color(0xFFA8617F),
+    glass: [Color(0xB8FFF0F6), Color(0x80FFDAE7)],
+    glassLine: Color(0xE6FFF6FA),
+    tile: Color(0x9EFFFAFC),
+    tabsBg: Color(0x33BE4678),
+    track: Color(0x33A33A6C),
+    bar: Color(0xFFC9507F),
+    nav: Color(0xC7FFE8F0),
+    choice: Color(0x61A33A6C),
+    sheet: [Color(0xFFFFF1F7), Color(0xFFFFE2ED)],
+    sheetEdge: Color(0xFFFFF9FC),
+    tint: Color(0x1FA33A6C),
+    barrier: Color(0x6B5E1A3E),
+    page: [Color(0xFFFBCFDE), Color(0xFFF5B0C8), Color(0xFFEC8FB2)],
+    glow: [Color(0xF2FFF0F6), Color(0x61E66EA0), Color(0x6BFFB0A0)],
+    petals: [Color(0xFFFFF3F7), Color(0x8CE88DB0), Color(0xFFFFE1EB), Color(0xFFFFF3F7)],
   );
 
   static const blue = EnkhekhColors(
-    fill: Color(0xFF2F6E9E),
-    strong: Color(0xFF2C6491),
-    tileText: Color(0xFF2A5F8A),
-    soft: Color(0xFFE7F4FF),
-    line: Color(0xFFD9E7F2),
-    hairline: Color(0xFFE6F0F8),
-    tabsBg: Color(0xFFD9EAF7),
-    tabsText: Color(0xFF4F6070),
-    track: Color(0xFFDCECF8),
-    bar: Color(0xFF6FA6D3),
-    bg: Color(0xFFF8FBFF),
+    ink: Color(0xFF123A5E),
+    sub: Color(0xFF24496B),
+    strong: Color(0xFF1F557F),
+    fill: Color(0xFF25618F),
+    field: Color(0xFF4F7FA6),
+    glass: [Color(0xB8F2FAFF), Color(0x80DAEDFB)],
+    glassLine: Color(0xE6F8FCFF),
+    tile: Color(0x9EFAFDFF),
+    tabsBg: Color(0x333278B4),
+    track: Color(0x3325618F),
+    bar: Color(0xFF4A90C6),
+    nav: Color(0xC7E8F4FE),
+    choice: Color(0x6125618F),
+    sheet: [Color(0xFFF2FAFF), Color(0xFFDDEFFB)],
+    sheetEdge: Color(0xFFFBFDFF),
+    tint: Color(0x1F25618F),
+    barrier: Color(0x6B123A5E),
+    page: [Color(0xFFD2E8F9), Color(0xFFAED4F0), Color(0xFF86BBE3)],
+    glow: [Color(0xF2F4FBFF), Color(0x5C5AA0DC), Color(0x6B96E1EB)],
+    petals: [Color(0xFFF6FBFF), Color(0x8C6FB0E0), Color(0xFFE3F2FD), Color(0xFFF6FBFF)],
   );
 
   factory EnkhekhColors.of(BabyTheme theme) => theme == BabyTheme.boy ? blue : pink;
+
+  Gradient get glassGradient => CssGradient(150, glass);
+  Gradient get sheetGradient => CssGradient(170, sheet);
 
   @override
   EnkhekhColors copyWith() => this;
@@ -116,61 +166,74 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   EnkhekhColors lerp(covariant EnkhekhColors? other, double t) {
     if (other == null) return this;
     Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    List<Color> mixAll(List<Color> a, List<Color> b) => [for (var i = 0; i < a.length; i++) mix(a[i], b[i])];
     return EnkhekhColors(
-      fill: mix(fill, other.fill),
+      ink: mix(ink, other.ink),
+      sub: mix(sub, other.sub),
       strong: mix(strong, other.strong),
-      tileText: mix(tileText, other.tileText),
-      soft: mix(soft, other.soft),
-      line: mix(line, other.line),
-      hairline: mix(hairline, other.hairline),
+      fill: mix(fill, other.fill),
+      field: mix(field, other.field),
+      glass: mixAll(glass, other.glass),
+      glassLine: mix(glassLine, other.glassLine),
+      tile: mix(tile, other.tile),
       tabsBg: mix(tabsBg, other.tabsBg),
-      tabsText: mix(tabsText, other.tabsText),
       track: mix(track, other.track),
       bar: mix(bar, other.bar),
-      bg: mix(bg, other.bg),
+      nav: mix(nav, other.nav),
+      choice: mix(choice, other.choice),
+      sheet: mixAll(sheet, other.sheet),
+      sheetEdge: mix(sheetEdge, other.sheetEdge),
+      tint: mix(tint, other.tint),
+      barrier: mix(barrier, other.barrier),
+      page: mixAll(page, other.page),
+      glow: mixAll(glow, other.glow),
+      petals: mixAll(petals, other.petals),
     );
   }
 
   static final _dialogButton = TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: nunito(16, 24, 800));
 
   ThemeData material() {
+    final solid = sheet.first;
+    final solidTint = Color.alphaBlend(tint, solid);
     final scheme = ColorScheme.fromSeed(
       seedColor: fill,
       primary: fill,
       onPrimary: paper,
       secondary: strong,
-      surface: paper,
+      surface: solid,
       onSurface: ink,
       onSurfaceVariant: sub,
-      surfaceContainerHigh: paper,
-      surfaceContainerHighest: neutral,
-      primaryContainer: soft,
+      surfaceContainerHigh: solid,
+      surfaceContainerHighest: solidTint,
+      primaryContainer: solidTint,
       onPrimaryContainer: strong,
-      outline: fieldBorder,
-      outlineVariant: line,
+      outline: field,
+      outlineVariant: track,
       error: danger,
       brightness: Brightness.light,
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: bg,
+      scaffoldBackgroundColor: page.first,
       fontFamily: 'Nunito',
       extensions: [this],
       datePickerTheme: DatePickerThemeData(
-        backgroundColor: paper,
+        backgroundColor: solid,
         surfaceTintColor: Colors.transparent,
+        headerForegroundColor: ink,
         headerHeadlineStyle: nunito(22, 30, 800),
-        headerHelpStyle: nunito(15, 22, 700, sub),
+        headerHelpStyle: nunito(15, 22, 700),
         weekdayStyle: nunito(14, 21, 700, sub),
         dayStyle: nunito(16, 22, 700),
         cancelButtonStyle: _dialogButton,
         confirmButtonStyle: _dialogButton,
       ),
       timePickerTheme: TimePickerThemeData(
-        backgroundColor: paper,
+        backgroundColor: solid,
         helpTextStyle: nunito(15, 22, 700, sub),
-        dialBackgroundColor: neutral,
+        dialBackgroundColor: solidTint,
         cancelButtonStyle: _dialogButton,
         confirmButtonStyle: _dialogButton,
       ),
@@ -184,12 +247,28 @@ class EnkhekhColors extends ThemeExtension<EnkhekhColors> {
   }
 }
 
+/// A linear gradient at an angle, laid out the way CSS does it.
+class CssGradient extends LinearGradient {
+  const CssGradient(this.degrees, List<Color> colors) : super(colors: colors);
+  final double degrees;
+
+  @override
+  Shader createShader(Rect rect, {TextDirection? textDirection}) {
+    final a = degrees * math.pi / 180;
+    final dir = Offset(math.sin(a), -math.cos(a));
+    final half = (rect.width * dir.dx.abs() + rect.height * dir.dy.abs()) / 2;
+    return ui.Gradient.linear(rect.center - dir * half, rect.center + dir * half, colors);
+  }
+}
+
 extension EnkhekhContext on BuildContext {
   EnkhekhColors get colors => Theme.of(this).extension<EnkhekhColors>() ?? EnkhekhColors.pink;
 }
 
 /// Text style from the design: size and line height in pixels, weight 500–800.
-TextStyle nunito(double size, double line, int weight, [Color color = EnkhekhColors.ink]) => TextStyle(
+/// Without a color the text takes the theme's `ink`, or the color of the
+/// button it stands on.
+TextStyle nunito(double size, double line, int weight, [Color? color]) => TextStyle(
       fontFamily: 'Nunito',
       fontSize: size,
       height: line / size,

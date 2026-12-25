@@ -142,11 +142,11 @@ void _showWeekPicker(BuildContext context, AppState state) {
             button: true,
             selected: selected,
             child: Material(
-              color: selected ? c.fill : (soft ? c.soft : EnkhekhColors.paper),
+              color: selected ? c.fill : (soft ? c.tint : EnkhekhColors.paper),
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
-                side: n == current ? BorderSide(color: c.fill, width: 2) : BorderSide(color: selected ? c.fill : c.line),
+                side: n == current ? BorderSide(color: c.fill, width: 2) : BorderSide(color: selected ? c.fill : c.track),
               ),
               child: InkWell(
                 onTap: () {
@@ -156,7 +156,7 @@ void _showWeekPicker(BuildContext context, AppState state) {
                 child: SizedBox(
                   height: 48,
                   child: Center(
-                    child: Text('$n', style: nunito(17, 23, 800, selected ? EnkhekhColors.paper : (soft ? c.tileText : EnkhekhColors.ink))),
+                    child: Text('$n', style: nunito(17, 23, 800, selected ? EnkhekhColors.paper : (soft ? c.strong : context.colors.ink))),
                   ),
                 ),
               ),
@@ -179,7 +179,7 @@ void _showWeekPicker(BuildContext context, AppState state) {
                   ],
                 ),
               ),
-            Text('Одоо: $current-р долоо хоног', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+            Text('Одоо: $current-р долоо хоног', style: nunito(14, 21, 600, context.colors.sub)),
           ],
         );
       },
@@ -205,7 +205,7 @@ class _BabyCard extends StatelessWidget {
           AspectRatio(
             aspectRatio: 410 / 308,
             child: art.isEmpty
-                ? ColoredBox(color: c.soft, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
+                ? ColoredBox(color: c.tint, child: Icon(Icons.favorite_border_rounded, size: 88, color: c.strong))
                 : Image.asset(art, fit: BoxFit.cover, alignment: Alignment.topCenter, semanticLabel: 'Хүүхдийн хөгжлийн зураг'),
           ),
           Padding(
@@ -215,12 +215,12 @@ class _BabyCard extends StatelessWidget {
               children: [
                 Text(info.title, style: nunito(20, 28, 800)),
                 const SizedBox(height: 10),
-                Text(info.baby, style: nunito(16, 25, 600, EnkhekhColors.body)),
+                Text(info.baby, style: nunito(16, 25, 600)),
                 const SizedBox(height: 10),
                 Text(weekSize(week), style: nunito(16, 24, 800, c.strong)),
                 if (art.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text('Тайлбар зураг. Бодит ЭХО биш.', style: nunito(13, 19, 600, EnkhekhColors.sub)),
+                  Text('Тайлбар зураг. Бодит ЭХО биш.', style: nunito(13, 19, 600, context.colors.sub)),
                 ],
               ],
             ),
@@ -243,7 +243,7 @@ class _MomCard extends StatelessWidget {
           children: [
             Text(info.bodyTitle, style: nunito(20, 28, 800)),
             const SizedBox(height: 10),
-            Text(info.body, style: nunito(16, 25, 600, EnkhekhColors.body)),
+            Text(info.body, style: nunito(16, 25, 600)),
           ],
         ),
       );
@@ -265,7 +265,7 @@ class _Bullets extends StatelessWidget {
             if (i > 0) const SizedBox(height: 14),
             Text(items[i].title, style: nunito(16, 24, 800)),
             const SizedBox(height: 3),
-            Text(items[i].detail, style: nunito(15, 23, 600, EnkhekhColors.body)),
+            Text(items[i].detail, style: nunito(15, 23, 600)),
           ],
           if (note != null) ...[const SizedBox(height: 16), WarningCallout(note!)],
         ],
@@ -297,7 +297,7 @@ class _PlanCard extends StatelessWidget {
           const SizedBox(height: 14),
           ProtocolTasks(key: ValueKey('plan-${step.index}'), state: state, stepIndex: step.index, tasks: step.tasks),
           const SizedBox(height: 14),
-          Text(protocolNote, style: nunito(14, 21, 600, EnkhekhColors.sub)),
+          Text(protocolNote, style: nunito(14, 21, 600, context.colors.sub)),
         ],
       ),
     );
@@ -349,7 +349,7 @@ class _VisitPlan extends StatelessWidget {
         children: [
           Text(
             'Доорх нь Монголын журмын 8 үндсэн үзлэгийн жишиг хугацаа. Таны эмч хувийн онцлогоос хамаарч өөр өдөр товлож болно.',
-            style: nunito(14, 21, 600, EnkhekhColors.sub),
+            style: nunito(14, 21, 600, context.colors.sub),
           ),
           const SizedBox(height: 12),
           for (var i = 0; i < protocolSteps.length; i++)
@@ -359,7 +359,7 @@ class _VisitPlan extends StatelessWidget {
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ProtocolScreen(state: state, stepIndex: i))),
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(border: Border(top: BorderSide(color: c.hairline))),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: c.track))),
                   child: Row(
                     children: [
                       _number(context, i, now: i == now, past: week > protocolWeeks[i]),
@@ -371,7 +371,7 @@ class _VisitPlan extends StatelessWidget {
                             Text(protocolSteps[i].title, style: nunito(16, 23, 800)),
                             Text(
                               '${protocolSteps[i].period} · ${i == now ? 'Энэ долоо хоногт' : monthDay(isoDate(shiftDays(start, protocolWeeks[i] * 7)))}',
-                              style: nunito(14, 21, 600, EnkhekhColors.sub),
+                              style: nunito(14, 21, 600, context.colors.sub),
                             ),
                           ],
                         ),
@@ -392,7 +392,7 @@ class _VisitPlan extends StatelessWidget {
         ? (c.strong, EnkhekhColors.paper)
         : past
             ? (EnkhekhColors.goodSoft, EnkhekhColors.goodText)
-            : (c.soft, c.tileText);
+            : (c.tint, c.strong);
     return Container(
       width: 36,
       height: 36,

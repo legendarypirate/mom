@@ -62,7 +62,7 @@ class TipsScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               'Мэдээлэл: ДЭМБ · ACOG · NHS · CDC. Эдгээр нь ерөнхий зөвлөгөө бөгөөд эмчийн хувийн зааврыг орлохгүй.',
-              style: nunito(14, 21, 600, EnkhekhColors.sub),
+              style: nunito(14, 21, 600, context.colors.sub),
             ),
           ],
         );
@@ -119,13 +119,6 @@ class _ArticleRow extends StatelessWidget {
       'alert' => Icons.warning_amber_rounded,
       _ => Icons.favorite_border_rounded,
     };
-    final (color, bg) = switch (a.color) {
-      'lavender' => (EnkhekhColors.lavender, EnkhekhColors.lavenderBg),
-      'mint' => (EnkhekhColors.good, EnkhekhColors.mintBg),
-      'sky' => (EnkhekhColors.sky, EnkhekhColors.skyBg),
-      'rose' => (EnkhekhColors.dangerText, EnkhekhColors.dangerBg),
-      _ => (EnkhekhColors.peach, EnkhekhColors.peachBg),
-    };
     return Semantics(
       button: true,
       child: InkWell(
@@ -134,14 +127,14 @@ class _ArticleRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              IconTile(icon: icon, color: color, bg: bg),
+              IconTile(icon: icon),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(a.title, style: nunito(17, 26, 800)),
-                    Text(a.desc, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                    Text(a.desc, style: nunito(15, 22, 600, context.colors.sub)),
                   ],
                 ),
               ),

@@ -74,7 +74,7 @@ class _JournalScreenState extends State<JournalScreen> {
         PrimaryButton(label: addLabel, icon: Icons.add_rounded, onPressed: onAdd),
         const SizedBox(height: 16),
         if (rows.isEmpty)
-          AppCard(child: Text(empty, textAlign: TextAlign.center, style: nunito(16, 24, 600, EnkhekhColors.sub)))
+          AppCard(child: Text(empty, textAlign: TextAlign.center, style: nunito(16, 24, 600, context.colors.sub)))
         else
           RowsCard(rows: rows),
         const SizedBox(height: 16),
@@ -113,8 +113,8 @@ class _Entry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: nunito(16, 24, 800)),
-                if (date.isNotEmpty) Text(date, style: nunito(15, 22, 600, EnkhekhColors.sub)),
-                if (note.isNotEmpty) Text(note, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                if (date.isNotEmpty) Text(date, style: nunito(15, 22, 600, context.colors.sub)),
+                if (note.isNotEmpty) Text(note, style: nunito(15, 22, 600, context.colors.sub)),
               ],
             ),
           ),
@@ -124,7 +124,7 @@ class _Entry extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(value, style: nunito(18, 27, 800, context.colors.strong)),
-                if (subValue.isNotEmpty) Text(subValue, style: nunito(15, 22, 700, EnkhekhColors.sub)),
+                if (subValue.isNotEmpty) Text(subValue, style: nunito(15, 22, 700, context.colors.sub)),
               ],
             ),
           ],

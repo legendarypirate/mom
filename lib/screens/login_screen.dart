@@ -66,7 +66,7 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 6),
-            Text('Бүртгэл болон шинэ нууц үгийг харьяа хорооны эмч тань өгнө.', style: nunito(17, 26, 600, EnkhekhColors.body)),
+            Text('Бүртгэл болон шинэ нууц үгийг харьяа хорооны эмч тань өгнө.', style: nunito(17, 26, 600)),
             const SizedBox(height: 20),
             PrimaryButton(label: 'Ойлголоо', fontSize: 18, onPressed: () => Navigator.pop(ctx)),
           ],
@@ -148,7 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: () => setState(() => _obscure = !_obscure),
               tooltip: _obscure ? 'Нууц үг харах' : 'Нууц үг нуух',
               constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 24, color: EnkhekhColors.sub),
+              icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 24, color: context.colors.sub),
             ),
           ),
         ),
@@ -171,7 +171,7 @@ class _HeroHeader extends StatelessWidget {
     final shift = top > 0 ? top - 16 : 0.0;
     return Container(
       height: 384 + shift,
-      color: EnkhekhColors.loginBg,
+      color: context.colors.page.first,
       child: Stack(
         clipBehavior: Clip.hardEdge,
         children: [

@@ -40,7 +40,7 @@ Future<void> showDangerSheet(BuildContext context) => showEnkhekhSheet(
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Эх сурвалж: CDC HEAR HER · NHS, Urgent maternal warning signs.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+            Text('Эх сурвалж: CDC HEAR HER · NHS, Urgent maternal warning signs.', style: nunito(14, 21, 600, context.colors.sub)),
             const SizedBox(height: 16),
             SecondaryButton(label: 'Хаах', onPressed: () => Navigator.pop(ctx)),
           ],
@@ -91,7 +91,7 @@ Future<void> showArticleSheet(BuildContext context, AdviceArticle a) => showEnkh
               const SizedBox(height: 4),
               Text(
                 'Хувийн эмчилгээний заавар биш. Өвчин, хүндрэлтэй үед хянаж буй эмчээсээ зөвлөгөө аваарай.',
-                style: nunito(14, 21, 600, EnkhekhColors.sub),
+                style: nunito(14, 21, 600, context.colors.sub),
               ),
               const SizedBox(height: 16),
               PrimaryButton(label: 'Ойлголоо', onPressed: () => Navigator.pop(ctx)),
@@ -119,7 +119,7 @@ Future<void> showReferralSheet(BuildContext context, Referral r) {
             completed
                 ? 'Таны дүүргийн үзлэг бүртгэгдсэн байна. Эмчийн зөвлөгөөг “Өмнөх үзлэг” хэсгээс хараарай.'
                 : 'Хорооны эмчийн өгсөн илгээх бичгийн хугацаанд дүүргийн эмнэлэгт очиж нарийн мэргэжлийн үзлэгт хамрагдах ёстой.',
-            style: nunito(16, 24, 600, EnkhekhColors.body),
+            style: nunito(16, 24, 600),
           ),
           const SizedBox(height: 16),
           RowsCard(
@@ -284,7 +284,7 @@ class _BpFormState extends State<_BpForm> with _SheetSaver {
               alignment: Alignment.centerRight,
               widthFactor: 1,
               heightFactor: 1,
-              child: Text('кг', style: nunito(16, 24, 700, EnkhekhColors.sub)),
+              child: Text('кг', style: nunito(16, 24, 700, context.colors.sub)),
             ),
           ),
         ),
@@ -333,11 +333,11 @@ class _MoodFormState extends State<_MoodForm> with _SheetSaver {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? c.soft : EnkhekhColors.paper,
+        color: selected ? c.tint : EnkhekhColors.paper,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: selected ? c.fill : EnkhekhColors.choiceBorder, width: selected ? 2 : 1.5),
+          side: BorderSide(color: selected ? c.fill : context.colors.choice, width: selected ? 2 : 1.5),
         ),
         child: InkWell(
           onTap: () => setState(() => _mood = value),
@@ -345,7 +345,7 @@ class _MoodFormState extends State<_MoodForm> with _SheetSaver {
             constraints: const BoxConstraints(minHeight: 58),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             alignment: Alignment.center,
-            child: Text(label, textAlign: TextAlign.center, style: nunito(16, 21, 800, selected ? c.strong : EnkhekhColors.ink)),
+            child: Text(label, textAlign: TextAlign.center, style: nunito(16, 21, 800, selected ? c.strong : context.colors.ink)),
           ),
         ),
       ),
@@ -458,7 +458,7 @@ class _KickFormState extends State<_KickForm> with _SheetSaver {
           size: 64,
           radius: 20,
           iconSize: 32,
-          bg: c.soft,
+          bg: c.tint,
           bordered: false,
           onTap: by < 0 && _value == 0 ? null : () => _step(by),
         );
@@ -490,7 +490,7 @@ class _KickFormState extends State<_KickForm> with _SheetSaver {
                         onChanged: (_) => setState(() => _countError = null),
                       ),
                     ),
-                    Text('удаа', style: nunito(16, 24, 700, EnkhekhColors.sub)),
+                    Text('удаа', style: nunito(16, 24, 700, context.colors.sub)),
                   ],
                 ),
               ),
@@ -543,11 +543,11 @@ class _GenderFormState extends State<_GenderForm> with _SheetSaver {
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? c.soft : EnkhekhColors.paper,
+        color: selected ? c.tint : EnkhekhColors.paper,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: selected ? c.fill : EnkhekhColors.choiceBorder, width: selected ? 2 : 1.5),
+          side: BorderSide(color: selected ? c.fill : context.colors.choice, width: selected ? 2 : 1.5),
         ),
         child: InkWell(
           onTap: () => setState(() => _gender = value),
@@ -566,7 +566,7 @@ class _GenderFormState extends State<_GenderForm> with _SheetSaver {
                     decoration: BoxDecoration(
                       color: selected ? c.fill : EnkhekhColors.paper,
                       shape: BoxShape.circle,
-                      border: Border.all(color: selected ? c.fill : EnkhekhColors.fieldBorder, width: 2),
+                      border: Border.all(color: selected ? c.fill : context.colors.field, width: 2),
                     ),
                     child: selected ? const Icon(Icons.check_rounded, size: 18, color: EnkhekhColors.paper) : null,
                   ),
@@ -583,7 +583,7 @@ class _GenderFormState extends State<_GenderForm> with _SheetSaver {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Эмч баталгаажуулсан үед сонгоорой. Аппын өнгө дагаж өөрчлөгдөнө.', style: nunito(16, 24, 600, EnkhekhColors.body)),
+          Text('Эмч баталгаажуулсан үед сонгоорой. Аппын өнгө дагаж өөрчлөгдөнө.', style: nunito(16, 24, 600)),
           const SizedBox(height: 16),
           _choice('unknown', EnkhekhColors.swatchUnknown),
           const SizedBox(height: 10),
@@ -609,7 +609,7 @@ Future<void> showLogoutSheet(BuildContext context, AppState state) => showEnkhek
         builder: (ctx) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Дахин ороход утасны дугаар, нууц үг хэрэгтэй.', style: nunito(16, 24, 600, EnkhekhColors.body)),
+            Text('Дахин ороход утасны дугаар, нууц үг хэрэгтэй.', style: nunito(16, 24, 600)),
             const SizedBox(height: 16),
             DangerButton(
               label: 'Гарах',
@@ -631,14 +631,14 @@ const notUrgentNote = 'Энэ нь яаралтай тусламжийн сув�
 
 Future<void> showQuestionSheet(BuildContext context, Question q) {
   Widget bubble({required String from, required String text, required bool reply}) => AppCard(
-        color: reply ? EnkhekhColors.goodBg : EnkhekhColors.neutral,
-        borderColor: reply ? EnkhekhColors.goodBorder : EnkhekhColors.neutral,
+        color: reply ? EnkhekhColors.goodBg : context.colors.tint,
+        borderColor: reply ? EnkhekhColors.goodBorder : context.colors.tint,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(from, style: nunito(14, 21, 700, reply ? EnkhekhColors.goodText : EnkhekhColors.sub)),
-            Text(text, style: nunito(17, 26, 600, reply ? EnkhekhColors.goodBody : EnkhekhColors.ink)),
+            Text(from, style: nunito(14, 21, 700, reply ? EnkhekhColors.goodText : context.colors.sub)),
+            Text(text, style: nunito(17, 26, 600, reply ? EnkhekhColors.goodBody : context.colors.ink)),
           ],
         ),
       );
@@ -661,7 +661,7 @@ Future<void> showQuestionSheet(BuildContext context, Question q) {
           else
             Text(
               'Таны асуулт хорооны эмчид илгээгдсэн. Хариу ирэхэд “Миний асуултууд” хэсэгт харагдана.',
-              style: nunito(16, 24, 600, EnkhekhColors.body),
+              style: nunito(16, 24, 600),
             ),
           const SizedBox(height: 16),
           SecondaryButton(label: 'Хаах', onPressed: () => Navigator.pop(ctx)),
@@ -731,7 +731,7 @@ class _AskFormState extends State<_AskForm> with _SheetSaver {
             },
           ),
           const SizedBox(height: 8),
-          Text('Энд шаардлагагүй хувийн мэдээлэл бүү оруулаарай.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+          Text('Энд шаардлагагүй хувийн мэдээлэл бүү оруулаарай.', style: nunito(14, 21, 600, context.colors.sub)),
           const SizedBox(height: 16),
           const WarningCallout(notUrgentNote),
           const SizedBox(height: 16),
@@ -760,11 +760,11 @@ class _VisitDetailState extends State<_VisitDetail> with _SheetSaver {
   Widget build(BuildContext context) {
     final v = widget.visit;
     final meds = widget.state.patient.medsForVisit(v);
-    final body = nunito(16, 24, 600, EnkhekhColors.body);
+    final body = nunito(16, 24, 600);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(niceDate(v.date), style: nunito(15, 22, 700, EnkhekhColors.sub)),
+        Text(niceDate(v.date), style: nunito(15, 22, 700, context.colors.sub)),
         const SizedBox(height: 2),
         Text(v.title, style: nunito(20, 27, 800)),
         const SizedBox(height: 2),
@@ -796,7 +796,7 @@ class _VisitDetailState extends State<_VisitDetail> with _SheetSaver {
                     [m.name, m.strength, m.dose, m.frequency, m.duration].where((x) => x.isNotEmpty).join(' · '),
                     style: body,
                   ),
-                  if (m.instructions.isNotEmpty) Text(m.instructions, style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                  if (m.instructions.isNotEmpty) Text(m.instructions, style: nunito(15, 22, 600, context.colors.sub)),
                 ],
               ],
             ),
@@ -828,11 +828,11 @@ class _ValueTile extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: context.colors.soft, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: context.colors.tint, borderRadius: BorderRadius.circular(16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: nunito(14, 21, 700, EnkhekhColors.sub)),
+            Text(label, style: nunito(14, 21, 700, context.colors.sub)),
             Text(value, style: nunito(18, 27, 800)),
           ],
         ),
@@ -849,7 +849,7 @@ class _Section extends StatelessWidget {
         width: double.infinity,
         margin: const EdgeInsets.only(top: 16),
         padding: const EdgeInsets.only(top: 14),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.line))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.track))),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

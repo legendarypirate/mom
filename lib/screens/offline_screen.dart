@@ -27,7 +27,7 @@ class OfflineScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: EnkhekhColors.paper,
                       borderRadius: BorderRadius.circular(32),
-                      border: Border.all(color: c.line),
+                      border: Border.all(color: c.track),
                     ),
                     child: Icon(noInternet ? Icons.wifi_off_rounded : Icons.cloud_off_rounded, size: 46, color: c.strong),
                   ),
@@ -44,7 +44,7 @@ class OfflineScreen extends StatelessWidget {
                   Text(
                     'Холболтоо шалгаад дахин оролдоно уу. Таны бүртгэл хэвээр байгаа.',
                     textAlign: TextAlign.center,
-                    style: nunito(16, 24, 600, EnkhekhColors.body),
+                    style: nunito(16, 24, 600),
                   ),
                   const SizedBox(height: 16),
                   PrimaryButton(

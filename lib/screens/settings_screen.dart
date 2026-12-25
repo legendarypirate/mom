@@ -53,11 +53,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: BoxDecoration(
                 color: EnkhekhColors.paper,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: c.line),
+                border: Border.all(color: c.track),
               ),
               child: name.isEmpty
-                  ? Icon(Icons.person_outline_rounded, size: 30, color: c.tileText)
-                  : ExcludeSemantics(child: Text(name.characters.first.toUpperCase(), style: nunito(24, 32, 800, c.tileText))),
+                  ? Icon(Icons.person_outline_rounded, size: 30, color: c.strong)
+                  : ExcludeSemantics(child: Text(name.characters.first.toUpperCase(), style: nunito(24, 32, 800, c.strong))),
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -65,7 +65,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (name.isNotEmpty) Text(name, style: nunito(20, 27, 800)),
-                  Text('Дэвтрийн дугаар: ${p.id}', style: nunito(15, 22, 600, EnkhekhColors.sub)),
+                  Text('Дэвтрийн дугаар: ${p.id}', style: nunito(15, 22, 600, context.colors.sub)),
                 ],
               ),
             ),
@@ -74,7 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         const SizedBox(height: 16),
         RowsCard(rows: [for (final (label, value) in rows) InfoRow(label: label, value: value)]),
         const SizedBox(height: 16),
-        Text('Энэ мэдээллийг зөвхөн хорооны эмч засна.', style: nunito(14, 21, 600, EnkhekhColors.sub)),
+        Text('Энэ мэдээллийг зөвхөн хорооны эмч засна.', style: nunito(14, 21, 600, context.colors.sub)),
         const SizedBox(height: 16),
         RowsCard(
           rows: [
@@ -83,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: 'Хүүхдийн хүйс',
               fontSize: 16,
               minHeight: 60,
-              trailing: Text(genderLabel(p.gender), style: nunito(16, 24, 700, EnkhekhColors.sub)),
+              trailing: Text(genderLabel(p.gender), style: nunito(16, 24, 700, context.colors.sub)),
               onTap: () => showProfileSheet(context, state),
             ),
             ActionRow(
